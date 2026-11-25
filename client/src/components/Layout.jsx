@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useI18n, LANGS, LANG_NAMES } from '../i18n/I18nProvider.jsx';
-import { useSite, whatsappHref, telHref } from '../lib/SiteProvider.jsx';
+import { useSite, whatsappHref } from '../lib/SiteProvider.jsx';
 import CookieBar from './CookieBar.jsx';
-import { hoursText, HoursTable } from './Contact.jsx';
 
 export const FULL_NAME = 'VfR Clubhaus Olympia';
 
@@ -13,7 +12,7 @@ export function Crest({ size = 44 }) {
     <svg className="crest" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <circle cx="32" cy="32" r="30" fill="var(--green-900)" stroke="var(--gold)" strokeWidth="2.5" />
       <circle cx="32" cy="32" r="24.5" fill="none" stroke="var(--gold)" strokeWidth="0.8" opacity="0.6" />
-      <text x="32" y="38.5" textAnchor="middle" fontFamily="Fraunces, Georgia, serif" fontSize="19" fill="var(--gold)">
+      <text x="32" y="38.5" textAnchor="middle" fontFamily="DM Serif Display, Georgia, serif" fontSize="19" fill="var(--gold)">
         VfR
       </text>
     </svg>
@@ -86,30 +85,6 @@ export function LangSwitch() {
   );
 }
 
-// Thin bar above the header: address, today's opening hours and phone (hidden on phones).
-function TopBar() {
-  const { s, time } = useI18n();
-  const { site } = useSite();
-  if (!site) return <div className="topbar" />;
-  const today = site.status?.today;
-  return (
-    <div className="topbar">
-      <div className="container">
-        <span>
-          {site.contact.street} · {site.contact.zip} {site.contact.city}
-        </span>
-        <span className="topbar-right">
-          <span>
-            <i className={today?.closed ? 'off' : ''} />
-            {today?.closed ? s.home.closedToday : `${s.home.openToday} · ${hoursText(today, time)}`}
-          </span>
-          <a href={telHref(site.contact.phone)}>{site.contact.phone}</a>
-        </span>
-      </div>
-    </div>
-  );
-}
-
 function Header() {
   const { s } = useI18n();
   const [open, setOpen] = useState(false);
@@ -127,8 +102,7 @@ function Header() {
 
   return (
     <header className="site-header">
-      <TopBar />
-      <div className="container header-main">
+      <div className="container">
         <Brand />
         <nav className={`main-nav ${open ? 'open' : ''}`} aria-label="Main">
           {links.map(([to, label]) =>
@@ -168,94 +142,35 @@ function Header() {
 }
 
 export function Footer({ extended = true }) {
-  const { s, tx } = useI18n();
+  const { s } = useI18n();
   const { site } = useSite();
-  const c = site?.contact || {};
   return (
     <footer className="site-footer">
-      {extended && site && (
-        <div className="container footer-grid">
-          <div className="footer-about">
-            <Link to="/" className="footer-brand">
-              <Crest size={56} />
-              <span className="brand-name">{FULL_NAME}</span>
-            </Link>
-            <p>{tx(site.content?.hero?.text)}</p>
-            <Link to="/reservieren" className="btn btn-gold">
-              {s.nav.book}
-            </Link>
-          </div>
-          <div>
-            <h4>{s.home.contactEyebrow}</h4>
-            <p>
-              {c.street}
-              <br />
-              {c.zip} {c.city}
-              <br />
-              <a href={telHref(c.phone)}>{c.phone}</a>
-              {c.whatsapp && (
-                <>
-                  <br />
-                  <a href={telHref(c.whatsapp)}>{c.whatsapp}</a>
-                </>
-              )}
-              {c.email && (
-                <>
-                  <br />
-                  <a href={`mailto:${c.email}`}>{c.email}</a>
-                </>
-              )}
-            </p>
-          </div>
-          <div className="footer-hours">
-            <h4>{s.footer.hours}</h4>
-            <HoursTable hours={site.hours} />
-          </div>
-          <div>
-            <h4>{s.footer.explore}</h4>
-            <ul className="footer-links">
-              <li>
-                <Link to="/speisekarte">{s.nav.menu}</Link>
-              </li>
-              <li>
-                <Link to="/bestellen">{s.nav.order}</Link>
-              </li>
-              <li>
-                <Link to="/feiern">{s.nav.events}</Link>
-              </li>
-              <li>
-                <Link to="/reservieren">{s.nav.book}</Link>
-              </li>
-              <li>
-                <Link to="/galerie">{s.nav.gallery}</Link>
-              </li>
-              {site.social?.instagram && (
-                <li>
-                  <a href={`https://www.instagram.com/${site.social.instagram}/`} target="_blank" rel="noreferrer">
-                    Instagram
-                  </a>
-                </li>
-              )}
-              {site.social?.facebook && (
-                <li>
-                  <a href={site.social.facebook} target="_blank" rel="noreferrer">
-                    Facebook
-                  </a>
-                </li>
-              )}
-            </ul>
-          </div>
-        </div>
-      )}
-      <div className="container footer-credit">
-        <span>© {new Date().getFullYear()} {FULL_NAME}</span>
+      <div className="container">
+        <Link to="/" className="footer-brand">
+          <Crest size={52} />
+          <span className="brand-name">{FULL_NAME}</span>
+        </Link>
         <nav aria-label="Footer">
           <Link to="/impressum">{s.footer.imprint}</Link>
           <Link to="/datenschutz">{s.footer.privacy}</Link>
           <button type="button" className="linklike" onClick={() => window.dispatchEvent(new Event('open-cookie-settings'))}>
             {s.footer.cookies}
           </button>
+          {extended && site?.social?.instagram && (
+            <a href={`https://www.instagram.com/${site.social.instagram}/`} target="_blank" rel="noreferrer">
+              Instagram
+            </a>
+          )}
+          {extended && site?.social?.facebook && (
+            <a href={site.social.facebook} target="_blank" rel="noreferrer">
+              Facebook
+            </a>
+          )}
         </nav>
+      </div>
+      <div className="container footer-credit">
+        <span>© {new Date().getFullYear()} {FULL_NAME}</span>
         <span>
           {s.footer.madeBy}{' '}
           <a href="https://miora.mk" target="_blank" rel="noreferrer">
