@@ -65,9 +65,20 @@ function Hero({ site }) {
   // The last word of the title is set in gold italics.
   const cut = title.lastIndexOf(' ');
   return (
-    <section className="hero">
-      {hero.image && <img className="hero-bg" src={hero.image} alt="" />}
+    <section className="hero hero-split">
       <div className="container hero-inner">
+        <div className="hero-media">
+          {hero.image && <img src={hero.image} alt="" />}
+          <Stamp />
+          <dl className="hero-facts">
+            {s.events.facts.map(([n, label]) => (
+              <div key={label}>
+                <dt>{n}</dt>
+                <dd>{label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
         <div className="hero-copy">
           <span className={`live-pill ${today?.closed ? 'closed' : ''}`}>
             <i />
@@ -94,7 +105,6 @@ function Hero({ site }) {
             </Link>
           </div>
         </div>
-        <Stamp />
       </div>
       <div className="container hero-bar">
         <span>
@@ -121,7 +131,8 @@ function Marquee({ dishes }) {
   const { tx, lang } = useI18n();
   // "2 ražnjića" is a counted form; without the number Serbian, Croatian and Bosnian need the original "Ražnjići".
   const label = (d) => (/^\d/.test(tx(d.name)) && ['sr', 'hr', 'bs'].includes(lang) ? d.name.de : tx(d.name));
-  const names = [...new Set(dishes.filter((d) => d.lockName).map((d) => label(d).replace(/^\d+\s+| \(.*\)| (mit|with|со) .*/g, '')))];
+  // Dishes with a photo or a fixed name (Cevapcici …); drinks are left out (see Home: only orderable categories).
+  const names = [...new Set(dishes.filter((d) => d.lockName || d.image).map((d) => label(d).replace(/^\d+\s+| \(.*\)| (mit|with|со) .*/g, '')))];
   if (names.length < 3) return null;
   return (
     <div className="marquee" aria-hidden="true">
@@ -593,7 +604,7 @@ export default function Home() {
     api.get('/gallery').then(setGallery).catch(() => {});
     api
       .get('/menu')
-      .then((menu) => setDishes(menu.flatMap((c) => c.dishes)))
+      .then((menu) => setDishes(menu.filter((c) => c.orderable !== false).flatMap((c) => c.dishes)))
       .catch(() => {});
   }, []);
 
