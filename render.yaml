@@ -1,0 +1,44 @@
+# Render Blueprint: one web service that serves the API and the built React app.
+# The database is MongoDB Atlas (free M0 cluster) – paste its connection string as MONGODB_URI.
+services:
+  - type: web
+    name: vfr-clubhaus-olympia
+    runtime: node
+    plan: free
+    region: frankfurt
+    # --include=dev: NODE_ENV=production would otherwise skip Vite, which the client build needs
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Skip the ~600 MB MongoDB download of the dev-only in-memory database
+      - key: MONGOMS_DISABLE_POSTINSTALL
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: ADMIN_EMAIL
+        value: olympiakronau2025@yahoo.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DEEPL_API_KEY
+        sync: false
+      # Email via Brevo (HTTPS API) – needed because the free plan blocks SMTP ports. Without a key mails are only logged.
+      - key: BREVO_API_KEY
+        sync: false
+      # Alternative on a paid plan: SMTP.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
