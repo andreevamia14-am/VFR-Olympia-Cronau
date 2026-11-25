@@ -121,7 +121,7 @@ function Marquee({ dishes }) {
   const { tx, lang } = useI18n();
   // "2 ražnjića" is a counted form; without the number Serbian, Croatian and Bosnian need the original "Ražnjići".
   const label = (d) => (/^\d/.test(tx(d.name)) && ['sr', 'hr', 'bs'].includes(lang) ? d.name.de : tx(d.name));
-  const names = [...new Set(dishes.filter((d) => d.lockName).map((d) => label(d).replace(/^\d+\s+| \(.*\)| (mit|with|со) .*/g, '')))];
+  const names = [...new Set(dishes.filter((d) => d.lockName || d.image).map((d) => label(d).replace(/^\d+\s+| \(.*\)| (mit|with|со) .*/g, '')))];
   if (names.length < 3) return null;
   return (
     <div className="marquee" aria-hidden="true">
@@ -593,7 +593,7 @@ export default function Home() {
     api.get('/gallery').then(setGallery).catch(() => {});
     api
       .get('/menu')
-      .then((menu) => setDishes(menu.flatMap((c) => c.dishes)))
+      .then((menu) => setDishes(menu.filter((c) => c.orderable !== false).flatMap((c) => c.dishes)))
       .catch(() => {});
   }, []);
 
