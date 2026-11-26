@@ -54,7 +54,7 @@ router.get(
 // ---------- Settings & page content ----------
 const SETTINGS_KEYS = [
   'foundedYear', 'contact', 'social', 'google', 'reviews', 'hours', 'specialDays',
-  'notice', 'lunch', 'content', 'booking', 'ordering',
+  'notice', 'lunch', 'content', 'booking', 'ordering', 'menuPages',
 ];
 
 router.get('/settings', managers, ah(async (req, res) => res.json(await Settings.get())));

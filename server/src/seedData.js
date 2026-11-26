@@ -40,6 +40,8 @@ export const settings = {
   notice: { enabled: false, text: t('', '', '') },
   lunch: { items: [] },
   menuPdf: 'seed:speisekarte.pdf',
+  // Food pages of "Nova karta" as images (drinks are not part of the online menu card)
+  menuPages: ['seed:karte-1', 'seed:karte-2', 'seed:karte-3', 'seed:karte-4'],
   content: {
     hero: {
       eyebrow: t('Restaurant · Biergarten · Events', 'Restaurant · Beer garden · Events', 'Ресторан · Пивска градина · Настани'),

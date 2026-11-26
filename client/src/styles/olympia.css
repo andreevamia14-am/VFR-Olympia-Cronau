@@ -2183,3 +2183,124 @@ a:hover .pic img,
   color: #fff;
   font-weight: 600;
 }
+
+/* Switch between the menu list (with ordering) and the digital menu card */
+.view-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 28px;
+}
+
+.view-toggle button {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  padding: 11px 22px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.view-toggle button[aria-selected='true'] {
+  background: var(--green-900);
+  border-color: var(--green-900);
+  color: #fff;
+}
+
+.card-intro {
+  text-align: center;
+  margin: 0 0 22px;
+  font-size: 0.88rem;
+}
+
+.card-pages {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.card-page {
+  position: relative;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #fff;
+  cursor: zoom-in;
+  box-shadow: 0 14px 30px rgba(19, 38, 28, 0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-page:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 40px rgba(19, 38, 28, 0.14);
+}
+
+.card-page img {
+  width: 100%;
+  display: block;
+}
+
+.card-page span {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: var(--green-900);
+  color: #fff;
+  font-size: 0.7rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.card-cta {
+  text-align: center;
+  margin-top: 34px;
+}
+
+.card-lightbox {
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+}
+
+.card-lightbox img {
+  max-height: 86vh;
+  max-width: 96vw;
+  width: auto;
+  border-radius: 6px;
+  cursor: default;
+}
+
+.card-lightbox-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .card-pages {
+    grid-template-columns: 1fr;
+  }
+
+  .view-toggle button {
+    flex: 1;
+    padding: 11px 10px;
+  }
+}
+
+.card-lightbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-lightbox button {
+  position: static;
+}

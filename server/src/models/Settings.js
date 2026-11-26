@@ -89,6 +89,8 @@ const settingsSchema = new mongoose.Schema(
       lastOrderBeforeClose: { type: Number, default: 30 },
     },
     menuPdf: { type: String, default: '' },
+    // Pages of the printed menu as images ("Digitale Speisekarte" on the menu page)
+    menuPages: { type: [String], default: [] },
   },
   { timestamps: true }
 );
