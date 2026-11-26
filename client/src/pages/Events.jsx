@@ -1,19 +1,24 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nProvider.jsx';
+import { useT, seedPhoto } from '../i18n/olympia.js';
+import { strings } from '../i18n/strings.js';
 import { useSite, telHref, todayIso } from '../lib/SiteProvider.jsx';
 import { api } from '../lib/api.js';
-import { strings } from '../i18n/strings.js';
+import { Crumb } from '../components/Layout.jsx';
+import { Pic, Reveal } from './Home.jsx';
 
-const DE = strings.de.events;
-
-// "Feiern & Catering": function rooms, occasions, offers and a request form.
+// "Catering & Events": function rooms, occasions and a request form.
 // Requests are stored like reservations (kind 'event' or 'catering') and appear in the admin under Reservations.
 
-const EMPTY = { occasion: 0, date: '', time: '18:00', guests: 30, room: 0, place: '', food: 0, name: '', phone: '', email: '', notes: '', privacy: false };
+// The team reads requests in German, whatever language the guest used.
+const DE = strings.de.events;
+const OCCASION_PHOTOS = ['schnitzel', 'garnelen-spiesse', 'italia-salat', 'gastraum-bar', 'feta-salat', 'raeuber-roellchen'];
+const EMPTY = { occasion: 0, date: '', guests: '', food: 1, name: '', phone: '', email: '', place: '', notes: '', privacy: false };
 
 function RequestForm({ initialKind }) {
   const { s, lang } = useI18n();
+  const t = useT();
   const e = s.events;
   const [kind, setKind] = useState(initialKind);
   const [form, setForm] = useState(EMPTY);
@@ -31,10 +36,9 @@ function RequestForm({ initialKind }) {
         kind,
         occasion: DE.occasionList[form.occasion],
         date: form.date,
-        time: form.time,
+        time: '18:00',
         guests: Number(form.guests),
-        // The team reads requests in German, whatever language the guest used.
-        room: kind === 'event' ? DE.rooms[form.room] : '',
+        room: kind === 'event' ? 'Nebenzimmer' : '',
         place: kind === 'catering' ? form.place : '',
         food: DE.foods[form.food],
         name: form.name,
@@ -54,13 +58,13 @@ function RequestForm({ initialKind }) {
 
   if (done) {
     return (
-      <div className="card event-form success-box">
+      <div className="o-card event-form success-box">
         <div className="check-icon">✓</div>
         <h2>{e.successTitle}</h2>
         <p className="muted">{e.success}</p>
         <button
           type="button"
-          className="btn btn-outline"
+          className="btn btn-outline-dark"
           onClick={() => {
             setDone(false);
             setForm(EMPTY);
@@ -73,17 +77,21 @@ function RequestForm({ initialKind }) {
   }
 
   return (
-    <form className="card event-form" onSubmit={submit}>
-      <div className="kind-toggle" role="radiogroup" aria-label={e.formTitle}>
-        {['event', 'catering'].map((k) => (
-          <button key={k} type="button" role="radio" aria-checked={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>
-            {e.kinds[k]}
-          </button>
-        ))}
+    <form className="o-card event-form" onSubmit={submit}>
+      <div className="field">
+        <span>{t.events.where}</span>
+        <div className="kind-cards" role="radiogroup">
+          {['event', 'catering'].map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>
+              <strong>{t.events.kinds[k][0]}</strong>
+              <small>{t.events.kinds[k][1]}</small>
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="row-2">
+      <div className="row-3">
         <label className="field">
-          <span>{e.occasion}</span>
+          <span>{t.events.occasion}</span>
           <select value={form.occasion} onChange={(ev) => setForm((f) => ({ ...f, occasion: Number(ev.target.value) }))}>
             {e.occasionList.map((o, i) => (
               <option key={o} value={i}>
@@ -93,40 +101,17 @@ function RequestForm({ initialKind }) {
           </select>
         </label>
         <label className="field">
-          <span>{e.guests}</span>
-          <input type="number" required min={1} max={500} inputMode="numeric" value={form.guests} onChange={set('guests')} />
-        </label>
-      </div>
-      <div className="row-2">
-        <label className="field">
-          <span>{e.date}</span>
+          <span>{t.events.date}</span>
           <input type="date" required min={todayIso()} value={form.date} onChange={set('date')} />
         </label>
         <label className="field">
-          <span>{e.time}</span>
-          <input type="time" required value={form.time} onChange={set('time')} />
+          <span>{t.events.guests}</span>
+          <input type="number" required min={1} max={500} inputMode="numeric" placeholder="z. B. 60" value={form.guests} onChange={set('guests')} />
         </label>
       </div>
-      <div className="row-2">
-        {kind === 'event' ? (
-          <label className="field">
-            <span>{e.room}</span>
-            <select value={form.room} onChange={(ev) => setForm((f) => ({ ...f, room: Number(ev.target.value) }))}>
-              {e.rooms.map((o, i) => (
-                <option key={o} value={i}>
-                  {o}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <label className="field">
-            <span>{e.place}</span>
-            <input maxLength={200} value={form.place} onChange={set('place')} />
-          </label>
-        )}
+      <div className="row-3">
         <label className="field">
-          <span>{e.food}</span>
+          <span>{t.events.food}</span>
           <select value={form.food} onChange={(ev) => setForm((f) => ({ ...f, food: Number(ev.target.value) }))}>
             {e.foods.map((o, i) => (
               <option key={o} value={i}>
@@ -135,24 +120,30 @@ function RequestForm({ initialKind }) {
             ))}
           </select>
         </label>
-      </div>
-      <div className="row-2">
         <label className="field">
-          <span>{e.name}</span>
-          <input required autoComplete="name" maxLength={120} value={form.name} onChange={set('name')} />
+          <span>{t.events.name}</span>
+          <input required autoComplete="name" maxLength={120} placeholder={t.menu.namePh} value={form.name} onChange={set('name')} />
         </label>
         <label className="field">
-          <span>{e.phone}</span>
+          <span>{t.events.phone}</span>
           <input type="tel" required autoComplete="tel" maxLength={40} value={form.phone} onChange={set('phone')} />
         </label>
       </div>
+      <div className={kind === 'catering' ? 'row-2' : ''}>
+        <label className="field">
+          <span>{t.events.email}</span>
+          <input type="email" required autoComplete="email" maxLength={160} placeholder="name@example.com" value={form.email} onChange={set('email')} />
+        </label>
+        {kind === 'catering' && (
+          <label className="field">
+            <span>{t.events.place}</span>
+            <input maxLength={200} value={form.place} onChange={set('place')} />
+          </label>
+        )}
+      </div>
       <label className="field">
-        <span>{e.email}</span>
-        <input type="email" required autoComplete="email" maxLength={160} value={form.email} onChange={set('email')} />
-      </label>
-      <label className="field">
-        <span>{e.notes}</span>
-        <textarea rows={4} maxLength={800} value={form.notes} onChange={set('notes')} />
+        <span>{t.events.wishes}</span>
+        <textarea rows={4} maxLength={800} placeholder={t.events.wishesPh} value={form.notes} onChange={set('notes')} />
       </label>
       <label className="check">
         <input type="checkbox" required checked={form.privacy} onChange={set('privacy')} />
@@ -165,135 +156,92 @@ function RequestForm({ initialKind }) {
         </span>
       </label>
       {error && <p className="form-error">{error}</p>}
-      <button type="submit" className="btn btn-green btn-block" disabled={busy} style={{ padding: 16 }}>
-        {e.submit}
+      <button type="submit" className="btn btn-green" disabled={busy}>
+        {t.events.send}
       </button>
     </form>
   );
 }
 
 export default function Events() {
-  const { s } = useI18n();
+  const t = useT();
   const { site } = useSite();
   const [params] = useSearchParams();
-  const e = s.events;
-  const image = site?.content?.events?.image || site?.content?.hero?.image;
-  const phone = site?.contact?.phone;
+  const mobile = site?.contact?.whatsapp || site?.contact?.phone;
 
   return (
     <>
-      <section className="events-hero dark">
-        {image && <img className="events-bg" src={image} alt="" />}
-        <div className="container events-hero-inner">
-          <span className="eyebrow">{e.eyebrow}</span>
-          <h1>{e.title}</h1>
-          <p className="lead">{e.intro}</p>
-          <div className="hero-actions">
+      <section className="ev-hero">
+        <div className="container ev-hero-inner">
+          <div>
+            <Crumb label={t.events.crumb} />
+            <h1>
+              {t.events.title[0]}
+              <br />
+              <em>{t.events.title[1]}</em>
+            </h1>
+            <p className="lead">{t.events.intro}</p>
             <a href="#anfrage" className="btn btn-gold btn-lg">
-              {e.cta}
+              {t.events.cta}
             </a>
-            {phone && (
-              <a href={telHref(phone)} className="btn btn-outline btn-lg">
-                ☎ {phone}
-              </a>
-            )}
           </div>
-          <dl className="event-facts">
-            {e.facts.map(([n, label]) => (
+          <Pic src={site?.content?.events?.image || seedPhoto('gastraum-bar')} label="Nebenzimmer" className="ev-hero-pic" />
+        </div>
+        <div className="ev-stats">
+          <div className="container">
+            {t.events.stats.map(([n, label]) => (
               <div key={label}>
-                <dt>{n}</dt>
-                <dd>{label}</dd>
+                <strong>{n}</strong>
+                <span>{label}</span>
               </div>
             ))}
-          </dl>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">{e.occasionsEyebrow}</span>
-              <h2>{e.occasionsTitle}</h2>
-            </div>
-          </div>
-          <ul className="occasion-grid">
-            {e.occasions.map((o) => (
-              <li key={o}>{o}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="section tint">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">{e.offersEyebrow}</span>
-              <h2>{e.offersTitle}</h2>
-            </div>
-          </div>
-          <div className="offer-grid">
-            {e.offers.map((o, i) => (
-              <article className="offer-card" key={o.title}>
-                <span className="feature-num">0{i + 1}</span>
-                <h3>{o.title}</h3>
-                <p className="muted">{o.text}</p>
-                <ul>
-                  {o.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
           </div>
         </div>
       </section>
 
       <section className="section">
         <div className="container">
-          <div className="section-head">
-            <div>
-              <span className="eyebrow">{e.stepsEyebrow}</span>
-            </div>
+          <span className="eyebrow">{t.events.occEyebrow}</span>
+          <h2 className="narrow-title">{t.events.occTitle}</h2>
+          <div className="occ-grid">
+            {t.events.occasions.map(([title, text], i) => (
+              <Reveal key={title} delay={(i % 4) * 70} as="article" className="occ-card">
+                <Pic src={seedPhoto(OCCASION_PHOTOS[i])} label={title} />
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              </Reveal>
+            ))}
           </div>
-          <ol className="steps">
-            {e.steps.map(([title, text]) => (
+        </div>
+      </section>
+
+      <section className="section-tight">
+        <div className="container">
+          <h2>{t.events.howTitle}</h2>
+          <ol className="how">
+            {t.events.how.map(([title, text], i) => (
               <li key={title}>
+                <span className="o-num">0{i + 1}</span>
                 <h3>{title}</h3>
-                <p className="muted">{text}</p>
+                <p>{text}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section className="section tint" id="anfrage">
-        <div className="container event-request">
+      <section className="section sand" id="anfrage">
+        <div className="container ev-request">
           <div>
-            <span className="eyebrow">{e.formEyebrow}</span>
-            <h2>{e.formTitle}</h2>
-            <p className="muted">{e.formIntro}</p>
-            {site && (
-              <div className="event-contact">
-                <p>
-                  <strong>{e.call}</strong>
-                  <br />
-                  <a href={telHref(site.contact.phone)}>{site.contact.phone}</a>
-                  {site.contact.whatsapp && (
-                    <>
-                      {' · '}
-                      <a href={telHref(site.contact.whatsapp)}>{site.contact.whatsapp}</a>
-                    </>
-                  )}
-                  {site.contact.email && (
-                    <>
-                      <br />
-                      <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-                    </>
-                  )}
-                </p>
-              </div>
+            <span className="eyebrow">{t.events.formEyebrow}</span>
+            <h2>{t.events.formTitle}</h2>
+            <p className="muted">{t.events.formIntro}</p>
+            {mobile && (
+              <p>
+                {t.events.callDirect} <a href={telHref(mobile)}>{mobile}</a>
+              </p>
             )}
           </div>
           <RequestForm initialKind={params.get('art') === 'catering' ? 'catering' : 'event'} />

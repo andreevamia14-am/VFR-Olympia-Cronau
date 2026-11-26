@@ -176,6 +176,33 @@ router.post(
   })
 );
 
+// ---------- Contact form ----------
+// Messages are not stored; they go by email to the restaurant (reply goes straight to the guest).
+router.post(
+  '/contact',
+  formLimiter,
+  ah(async (req, res) => {
+    const b = req.body || {};
+    // Hidden field that only bots fill in
+    if (str(b.website)) return res.status(201).json({ ok: true });
+    if (!b.privacy) throw httpError(400, 'Privacy consent required');
+    const name = str(b.name, 120);
+    const email = str(b.email, 160);
+    const message = str(b.message, 2000);
+    if (!name) throw httpError(400, 'Name required');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw httpError(400, 'Valid email required');
+    if (message.length < 5) throw httpError(400, 'Please write a message');
+    const settings = await Settings.get();
+    await sendMail({
+      to: notifyTo(settings),
+      replyTo: email,
+      subject: `Kontaktformular: ${str(b.subject, 80) || 'Nachricht'} – ${name}`,
+      text: `${name} <${email}>\n\n${message}`,
+    });
+    res.status(201).json({ ok: true });
+  })
+);
+
 // ---------- Orders ----------
 router.post(
   '/orders',

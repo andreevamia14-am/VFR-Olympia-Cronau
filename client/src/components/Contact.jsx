@@ -63,15 +63,15 @@ export function MapCard({ site }) {
       ) : (
         <>
           <svg className="map-fake" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect width="420" height="300" fill="#dde3ec" />
-            <ellipse cx="110" cy="80" rx="100" ry="50" fill="#c3e0c2" />
-            <text x="60" y="84" fontSize="9" letterSpacing="2" fill="#23406a">SPORTZENTRUM</text>
+            <rect width="420" height="300" fill="#e9e2d3" />
+            <ellipse cx="110" cy="80" rx="100" ry="50" fill="#d3dcc6" />
+            <text x="60" y="84" fontSize="9" letterSpacing="2" fill="#234232">SPORTZENTRUM</text>
             <path d="M0 190 L420 120" stroke="#f4f5f0" strokeWidth="10" />
             <path d="M80 0 L150 300" stroke="#f4f5f0" strokeWidth="6" />
             <path d="M300 0 L250 300" stroke="#f4f5f0" strokeWidth="8" />
             <path d="M0 240 L420 280" stroke="#f4f5f0" strokeWidth="5" />
-            <path d="M240 108c0-10 8-18 18-18s18 8 18 18c0 14-18 30-18 30s-18-16-18-30z" fill="#14263d" />
-            <circle cx="258" cy="108" r="6" fill="#d6ad5f" />
+            <path d="M240 108c0-10 8-18 18-18s18 8 18 18c0 14-18 30-18 30s-18-16-18-30z" fill="#13261c" />
+            <circle cx="258" cy="108" r="6" fill="#c9a24a" />
           </svg>
           <button type="button" className="btn btn-sm map-load" style={{ background: '#fff' }} onClick={() => setConsent('maps')}>
             {s.loadMap}

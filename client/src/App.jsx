@@ -2,11 +2,12 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
-import Menu from './pages/Menu.jsx';
 import Reserve from './pages/Reserve.jsx';
 import Gallery from './pages/Gallery.jsx';
 import Order from './pages/Order.jsx';
 import Events from './pages/Events.jsx';
+import Reviews from './pages/Reviews.jsx';
+import ContactPage from './pages/ContactPage.jsx';
 import QrMenu from './pages/QrMenu.jsx';
 import { Impressum, Datenschutz, NotFound } from './pages/Legal.jsx';
 import { AuthProvider, RequireAuth } from './pages/admin/auth.jsx';
@@ -28,11 +29,13 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
-        <Route path="speisekarte" element={<Menu />} />
+        <Route path="speisekarte" element={<Order />} />
         <Route path="reservieren" element={<Reserve />} />
         <Route path="galerie" element={<Gallery />} />
         <Route path="bestellen" element={<Order />} />
         <Route path="feiern" element={<Events />} />
+        <Route path="bewertungen" element={<Reviews />} />
+        <Route path="kontakt" element={<ContactPage />} />
         <Route path="impressum" element={<Impressum />} />
         <Route path="datenschutz" element={<Datenschutz />} />
         <Route path="*" element={<NotFound />} />

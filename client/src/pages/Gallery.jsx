@@ -3,6 +3,8 @@ import { useI18n } from '../i18n/I18nProvider.jsx';
 import { useSite } from '../lib/SiteProvider.jsx';
 import { api } from '../lib/api.js';
 import Photo from '../components/Photo.jsx';
+import { Crumb } from '../components/Layout.jsx';
+import { useT } from '../i18n/olympia.js';
 
 const FILTERS = ['all', 'food', 'rooms', 'parties', 'guests'];
 // Repeating mosaic pattern from the design.
@@ -136,6 +138,7 @@ function Upload() {
 
 export default function Gallery() {
   const { s } = useI18n();
+  const t = useT();
   const [photos, setPhotos] = useState(null);
   const [filter, setFilter] = useState('all');
   const [open, setOpen] = useState(null);
@@ -155,21 +158,27 @@ export default function Gallery() {
 
   return (
     <>
-      <section className="section">
-        <div className="container">
-          <div className="page-head-row" style={{ marginBottom: 28 }}>
-            <div>
-              <span className="eyebrow">{s.gallery.eyebrow}</span>
-              <h1 style={{ margin: 0 }}>{s.gallery.title}</h1>
-            </div>
-            <div className="tabs" role="tablist" style={{ margin: 0 }}>
-              {FILTERS.map((f) => (
-                <button key={f} type="button" role="tab" className="tab" aria-selected={filter === f} onClick={() => setFilter(f)}>
-                  {s.gallery.filters[f]}
-                </button>
-              ))}
-            </div>
+      <section className="page-top">
+        <div className="container page-top-row">
+          <div>
+            <Crumb label={t.gallery.crumb} />
+            <h1>
+              {t.gallery.title[0]}
+              <em>{t.gallery.title[1]}</em>
+            </h1>
+            <p className="muted narrow">{t.gallery.intro}</p>
           </div>
+          <div className="pill-row" role="tablist">
+            {FILTERS.map((f) => (
+              <button key={f} type="button" role="tab" className="pill" aria-selected={filter === f} onClick={() => setFilter(f)}>
+                {s.gallery.filters[f]}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="section-tight">
+        <div className="container">
           <div className="gallery-grid">
             {photos && photos.length === 0
               ? // No photos uploaded yet: show the placeholders from the design.

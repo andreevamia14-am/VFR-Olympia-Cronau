@@ -1,12 +1,34 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider.jsx';
+import { useT, seedPhoto } from '../i18n/olympia.js';
 import { useMenu, useSite } from '../lib/SiteProvider.jsx';
 import { api } from '../lib/api.js';
 import { storage } from '../lib/storage.js';
-import CategoryNav from '../components/CategoryNav.jsx';
+import { Crumb } from '../components/Layout.jsx';
+import { Pic } from './Home.jsx';
+import { AllergenKey } from './Menu.jsx';
+
+// "Speisekarte & Abholung": the whole menu with a pickup basket next to it (one page, as in the design).
 
 const CART_KEY = 'cart';
 const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+// Menu categories grouped into the tabs of the design. Categories added later in the admin get their own tab.
+const GROUPS = [
+  { id: 'vorspeisen', slugs: ['suppe', 'vorspeisen'], name: { de: 'Vorspeisen', en: 'Starters', mk: 'Предјадења' }, note: { de: 'Zum Teilen oder als Start', en: 'To share or to start', mk: 'За делење или за почеток' } },
+  { id: 'salate', slugs: ['salate'], name: { de: 'Salate', en: 'Salads', mk: 'Салати' } },
+  { id: 'haupt', slugs: ['international', 'balkan'], name: { de: 'Hauptgerichte', en: 'Mains', mk: 'Главни јадења' } },
+  { id: 'steaks', slugs: ['rumpsteaks', 'fisch'], name: { de: 'Steaks & Fisch', en: 'Steaks & fish', mk: 'Стекови и риба' } },
+  { id: 'pasta', slugs: ['pasta', 'vegetarisch'], name: { de: 'Pasta & Vegetarisch', en: 'Pasta & vegetarian', mk: 'Тестенини и вегетаријанско' } },
+  { id: 'kinder', slugs: ['kinder', 'senioren'], name: { de: 'Kinder & Senioren', en: 'Kids & seniors', mk: 'Деца и сениори' } },
+  { id: 'beilagen', slugs: ['beilagen', 'sossen'], name: { de: 'Beilagen & Soßen', en: 'Sides & sauces', mk: 'Прилози и сосови' } },
+  { id: 'dessert', slugs: ['dessert'], name: { de: 'Desserts', en: 'Desserts', mk: 'Десерти' } },
+  {
+    id: 'getraenke',
+    slugs: ['heisse-getraenke', 'alkoholfrei', 'saefte', 'fassbier', 'flaschenbier', 'spirituosen', 'likoere', 'whisky', 'aperitifs', 'sekt', 'weisswein', 'rosewein', 'rotwein'],
+    name: { de: 'Getränke', en: 'Drinks', mk: 'Пијалоци' },
+  },
+];
 
 function loadCart() {
   try {
@@ -16,7 +38,7 @@ function loadCart() {
   }
 }
 
-// Time options: every 15 minutes from the earliest ready time until last orders.
+// Pickup times every 15 minutes from the earliest ready time until last orders.
 function timeOptions(status, leadMinutes) {
   if (!status?.openNow) return [];
   const out = [];
@@ -25,37 +47,104 @@ function timeOptions(status, leadMinutes) {
   return out;
 }
 
+function DishLine({ dish, orderable, qty, onChange }) {
+  const { s, tx, price } = useI18n();
+  const t = useT();
+  const soldOut = !dish.available;
+  return (
+    <li className={`m-row ${soldOut ? 'soldout' : ''}`}>
+      <div className="m-row-main">
+        <div className="m-row-title">
+          <h4>
+            {tx(dish.name)}
+            {dish.vegetarian && (
+              <span className="badge" title="vegetarisch">
+                V
+              </span>
+            )}
+            {dish.allergens && <span className="allergens">{dish.allergens}</span>}
+          </h4>
+          <span className="m-dots" aria-hidden="true" />
+          <span className="m-price">{price(dish.price)}</span>
+        </div>
+        {tx(dish.description) && <p>{tx(dish.description)}</p>}
+      </div>
+      {soldOut ? (
+        <span className="m-note">{s.order.soldOut}</span>
+      ) : !orderable ? (
+        <span className="m-plus-placeholder" title={t.menu.notOrderable} />
+      ) : qty ? (
+        <div className="m-stepper">
+          <button type="button" aria-label="−" onClick={() => onChange(-1)}>
+            −
+          </button>
+          <strong>{qty}</strong>
+          <button type="button" aria-label="+" onClick={() => onChange(1)}>
+            +
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="m-plus" aria-label={`${tx(dish.name)}: ${s.order.add}`} onClick={() => onChange(1)}>
+          +
+        </button>
+      )}
+    </li>
+  );
+}
+
 export default function Order() {
   const { s, tx, price, time, lang } = useI18n();
+  const t = useT();
   const { site } = useSite();
   const menu = useMenu();
   const [cart, setCart] = useState(loadCart); // { dishId: quantity }
-  const [chosenMode, setMode] = useState('pickup');
   const [when, setWhen] = useState('asap');
-  const [step, setStep] = useState('cart');
-  const [customer, setCustomer] = useState({ name: '', phone: '', email: '', address: '', notes: '' });
+  const [customer, setCustomer] = useState({ name: '', phone: '', email: '', notes: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [placed, setPlaced] = useState(null);
-  const cartRef = useRef(null);
+  const [active, setActive] = useState('vorspeisen');
 
-  const categories = useMemo(() => (menu || []).filter((c) => c.orderable && c.dishes.length), [menu]);
-  const dishes = useMemo(() => Object.fromEntries(categories.flatMap((c) => c.dishes).map((d) => [d._id, d])), [categories]);
+  const categories = useMemo(() => (menu || []).filter((c) => c.dishes.length), [menu]);
+  const groups = useMemo(() => {
+    const used = new Set();
+    const out = GROUPS.map((g) => {
+      const cats = g.slugs.map((slug) => categories.find((c) => c.slug === slug)).filter(Boolean);
+      cats.forEach((c) => used.add(c._id));
+      return { ...g, cats };
+    }).filter((g) => g.cats.length);
+    categories.filter((c) => !used.has(c._id)).forEach((c) => out.push({ id: c.slug, name: c.name, cats: [c] }));
+    return out;
+  }, [categories]);
+  const orderableDishes = useMemo(
+    () => Object.fromEntries(categories.filter((c) => c.orderable).flatMap((c) => c.dishes).map((d) => [d._id, d])),
+    [categories]
+  );
 
   useEffect(() => storage.set(CART_KEY, JSON.stringify(cart)), [cart]);
 
+  // Highlights the tab of the section in view.
+  useEffect(() => {
+    if (!groups.length || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.dataset.group)),
+      { rootMargin: '-35% 0px -60% 0px' }
+    );
+    groups.forEach((g) => {
+      const el = document.getElementById(`karte-${g.id}`);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, [groups]);
+
   const ordering = site?.ordering || {};
-  // Without delivery (switched off in the admin) every order is for pickup.
-  const mode = ordering.delivery ? chosenMode : 'pickup';
   const status = site?.status;
   const canOrder = ordering.enabled && status?.openNow && status.nowMinutes <= status.orderUntilMinutes;
 
   const lines = Object.entries(cart)
-    .filter(([id, q]) => dishes[id] && q > 0)
-    .map(([id, q]) => ({ dish: dishes[id], quantity: q }));
-  const subtotal = lines.reduce((sum, l) => sum + l.dish.price * l.quantity, 0);
-  const fee = mode === 'delivery' ? ordering.deliveryFee || 0 : 0;
-  const belowMin = mode === 'delivery' && subtotal < (ordering.minDeliveryOrder || 0);
+    .filter(([id, q]) => orderableDishes[id] && q > 0)
+    .map(([id, q]) => ({ dish: orderableDishes[id], quantity: q }));
+  const total = lines.reduce((sum, l) => sum + l.dish.price * l.quantity, 0);
   const count = lines.reduce((n, l) => n + l.quantity, 0);
 
   const change = (id, delta) =>
@@ -72,7 +161,7 @@ export default function Order() {
     setBusy(true);
     try {
       const res = await api.post('/orders', {
-        mode,
+        mode: 'pickup',
         time: when,
         items: lines.map((l) => ({ dish: l.dish._id, quantity: l.quantity })),
         customer,
@@ -81,7 +170,6 @@ export default function Order() {
       });
       setPlaced(res);
       setCart({});
-      setStep('cart');
     } catch (err) {
       setError(err.status && err.status < 500 ? err.message : s.errors.generic);
     } finally {
@@ -89,226 +177,185 @@ export default function Order() {
     }
   }
 
-  const lead = mode === 'delivery' ? ordering.deliveryMinutes : ordering.pickupMinutes;
   const setC = (k) => (e) => setCustomer((c) => ({ ...c, [k]: e.target.value }));
+  const groupName = (g) => g.name[lang] || g.name.de || tx(g.name);
 
   return (
     <>
-      <section className="dark page-head">
-        <div className="container page-head-row">
-          <div>
-            <span className="eyebrow">{ordering.delivery ? s.order.eyebrow : s.order.eyebrowPickup}</span>
-            <h1>{s.order.title}</h1>
-          </div>
-          {site && (
-            <div className="pill-row">
-              <span className="chip">
-                <span className={`dot ${canOrder ? '' : 'off'}`} />
-                {canOrder ? s.order.openUntil(time(fmt(status.orderUntilMinutes))) : s.order.closedNow}
-              </span>
-              <span className="chip">{s.order.pickupTime(ordering.pickupMinutes)}</span>
-              {ordering.delivery && <span className="chip">{s.order.deliveryTime(ordering.deliveryMinutes, price(ordering.minDeliveryOrder))}</span>}
+      <section className="page-top">
+        <div className="container">
+          <Crumb label={t.menu.crumb} />
+          <div className="page-top-row">
+            <div>
+              <h1>
+                {t.menu.title[0]}
+                <em>{t.menu.title[1]}</em>
+              </h1>
+              <p className="muted">{t.menu.intro}</p>
             </div>
-          )}
+            <div className="pill-row">
+              {t.menu.chips(ordering.pickupMinutes || 25).map((c) => (
+                <span key={c} className="pill">
+                  {c}
+                </span>
+              ))}
+              {site?.menuPdf && (
+                <a className="pill" href={site.menuPdf} target="_blank" rel="noreferrer">
+                  PDF ↓
+                </a>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
+      <div className="container menu-photos">
+        <Pic src={seedPhoto('raeuber-roellchen')} label="Räuber-Röllchen" />
+        <Pic src={seedPhoto('garnelen-spiesse')} label="Garnelen-Spieße" />
+      </div>
+
+      <nav className="menu-tabs" aria-label={s.menu.title}>
+        <div className="container">
+          {groups.map((g) => (
+            <a
+              key={g.id}
+              href={`#karte-${g.id}`}
+              className={active === g.id ? 'on' : ''}
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById(`karte-${g.id}`)?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              {groupName(g)}
+            </a>
+          ))}
+        </div>
+      </nav>
+
       <section className="section-tight">
-        <div className="container order-layout">
+        <div className="container order-grid">
           <div>
             {!menu && <div className="loading">…</div>}
-            <CategoryNav categories={categories} prefix="bestellen" />
-            {categories.map((c) => (
-              <section key={c._id} id={`bestellen-${c.slug}`} data-id={c._id} className="order-cat">
-                <h2>{tx(c.name)}</h2>
-                {tx(c.description) && <p className="muted order-cat-note">{tx(c.description)}</p>}
-                <div className="order-items">
-                  {c.dishes.map((d) => (
-                    <article className={`order-item ${d.available ? '' : 'soldout'}`} key={d._id}>
-                      {d.image && <img src={d.image} alt="" loading="lazy" />}
-                      <div className="order-item-text">
-                        <h3>
-                          {d.number && <span className="dish-no">{d.number}</span>}
-                          {tx(d.name)}
-                          {d.vegetarian && <span className="badge">V</span>}
-                          {d.allergens && <span className="allergens">{d.allergens}</span>}
-                        </h3>
-                        {tx(d.description) && <p>{tx(d.description)}</p>}
-                        <strong>{price(d.price)}</strong>
-                      </div>
-                      {!d.available ? (
-                        <span className="muted" style={{ fontSize: '0.82rem' }}>
-                          {s.order.soldOut}
-                        </span>
-                      ) : cart[d._id] ? (
-                        <div className="mini-stepper">
-                          <button type="button" aria-label="−" onClick={() => change(d._id, -1)}>
-                            −
-                          </button>
-                          <strong>{cart[d._id]}</strong>
-                          <button type="button" aria-label="+" onClick={() => change(d._id, 1)}>
-                            +
-                          </button>
-                        </div>
-                      ) : (
-                        <button type="button" className="add-btn" aria-label={`${tx(d.name)}: ${s.order.add}`} onClick={() => change(d._id, 1)}>
-                          +
-                        </button>
-                      )}
-                    </article>
-                  ))}
-                </div>
+            {groups.map((g) => (
+              <section key={g.id} id={`karte-${g.id}`} data-group={g.id} className="m-group">
+                <header className="m-group-head">
+                  <h2>{groupName(g)}</h2>
+                  {g.note && <span className="muted">{g.note[lang] || g.note.de}</span>}
+                </header>
+                {g.cats.map((c) => (
+                  <div key={c._id} className="m-cat">
+                    {g.cats.length > 1 && (
+                      <h3 className="m-cat-name">
+                        {tx(c.name)}
+                        {tx(c.description) && <small> · {tx(c.description)}</small>}
+                      </h3>
+                    )}
+                    {g.cats.length === 1 && tx(c.description) && <p className="m-cat-desc">{tx(c.description)}</p>}
+                    {!c.orderable && <p className="m-cat-desc">{t.menu.notOrderable}</p>}
+                    <ul className="m-list">
+                      {c.dishes.map((d) => (
+                        <DishLine key={d._id} dish={d} orderable={c.orderable} qty={cart[d._id]} onChange={(delta) => change(d._id, delta)} />
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </section>
             ))}
+            {menu && <AllergenKey />}
           </div>
 
-          <aside className="cart card" ref={cartRef} aria-label={s.order.yourOrder}>
+          <aside className="basket" id="warenkorb" aria-label={t.menu.your}>
+            <header>
+              <h2>{t.menu.your}</h2>
+              <span className="pill gold">{t.menu.items(count)}</span>
+            </header>
             {placed ? (
-              <div className="success-box">
+              <div className="basket-body success-box">
                 <div className="check-icon">✓</div>
-                <h2>{s.order.thanks}</h2>
+                <h3>{s.order.thanks}</h3>
                 <p>
                   {s.order.orderNo}: <strong>#{placed.number}</strong>
                   <br />
-                  {s.order.total}: <strong>{price(placed.total)}</strong>
+                  {t.menu.total}: <strong>{price(placed.total)}</strong>
                 </p>
                 <p className="muted">{s.order.thanksText}</p>
-                <button type="button" className="btn btn-outline" onClick={() => setPlaced(null)}>
+                <button type="button" className="btn btn-outline-dark" onClick={() => setPlaced(null)}>
                   {s.order.newOrder}
                 </button>
               </div>
             ) : (
-              <>
-                <h2>{s.order.yourOrder}</h2>
-                {ordering.delivery && (
-                  <div className="segmented" style={{ width: '100%', marginBottom: 8 }}>
-                    {['pickup', 'delivery'].map((m) => (
-                      <button key={m} type="button" style={{ flex: 1 }} aria-pressed={mode === m} onClick={() => setMode(m)}>
-                        {s.order[m]}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
+              <form className="basket-body" onSubmit={placeOrder}>
                 {lines.length === 0 ? (
-                  <p className="muted" style={{ padding: '16px 0' }}>
-                    {s.order.empty}
-                  </p>
+                  <p className="muted">{t.menu.empty}</p>
                 ) : (
-                  lines.map((l) => (
-                    <div className="cart-line" key={l.dish._id}>
-                      <div className="mini-stepper">
-                        <button type="button" aria-label="−" onClick={() => change(l.dish._id, -1)}>
-                          −
-                        </button>
-                        <strong>{l.quantity}</strong>
-                        <button type="button" aria-label="+" onClick={() => change(l.dish._id, 1)}>
-                          +
-                        </button>
-                      </div>
-                      <span>{tx(l.dish.name)}</span>
-                      <span>{price(l.dish.price * l.quantity)}</span>
-                    </div>
-                  ))
+                  <ul className="basket-lines">
+                    {lines.map((l) => (
+                      <li key={l.dish._id}>
+                        <div className="m-stepper small">
+                          <button type="button" aria-label="−" onClick={() => change(l.dish._id, -1)}>
+                            −
+                          </button>
+                          <strong>{l.quantity}</strong>
+                          <button type="button" aria-label="+" onClick={() => change(l.dish._id, 1)}>
+                            +
+                          </button>
+                        </div>
+                        <span>{tx(l.dish.name)}</span>
+                        <span>{price(l.dish.price * l.quantity)}</span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-
-                <div className="totals">
-                  <div>
-                    <span className="muted">{s.order.subtotal}</span>
-                    <span>{price(subtotal)}</span>
-                  </div>
-                  <div>
-                    <span className="muted">{s.order[mode]}</span>
-                    <span>{fee ? price(fee) : s.order.free}</span>
-                  </div>
-                  <div className="grand">
-                    <span>{s.order.total}</span>
-                    <span>{price(subtotal + fee)}</span>
-                  </div>
+                <div className="basket-total">
+                  <span>{t.menu.total}</span>
+                  <strong>{price(total)}</strong>
                 </div>
-                {belowMin && lines.length > 0 && <p className="form-error">{s.order.minDelivery(price(ordering.minDeliveryOrder))}</p>}
-
-                {step === 'cart' ? (
-                  <>
-                    <label className="field">
-                      <span>{s.order.when[mode]}</span>
-                      <select value={when} onChange={(e) => setWhen(e.target.value)}>
-                        <option value="asap">{s.order.asap}</option>
-                        {timeOptions(status, lead).map((t) => (
-                          <option key={t} value={t}>
-                            {time(t)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <button
-                      type="button"
-                      className="btn btn-gold btn-block"
-                      disabled={!lines.length || belowMin || !canOrder}
-                      onClick={() => setStep('details')}
-                    >
-                      {s.order.checkout} · {price(subtotal + fee)}
-                    </button>
-                    {!canOrder && site && (
-                      <p className="muted" style={{ fontSize: '0.8rem', margin: '10px 0 0' }}>
-                        {s.order.closedNow}
-                      </p>
-                    )}
-                  </>
-                ) : (
-                  <form onSubmit={placeOrder}>
-                    <label className="field">
-                      <span>{s.order.name}</span>
-                      <input required autoComplete="name" value={customer.name} onChange={setC('name')} />
-                    </label>
-                    <label className="field">
-                      <span>{s.order.phone}</span>
-                      <input required type="tel" autoComplete="tel" value={customer.phone} onChange={setC('phone')} />
-                    </label>
-                    <label className="field">
-                      <span>{s.order.email}</span>
-                      <input type="email" autoComplete="email" value={customer.email} onChange={setC('email')} />
-                    </label>
-                    {mode === 'delivery' && (
-                      <label className="field">
-                        <span>{s.order.address}</span>
-                        <textarea required autoComplete="street-address" value={customer.address} onChange={setC('address')} />
-                      </label>
-                    )}
-                    <label className="field">
-                      <span>{s.order.notes}</span>
-                      <input value={customer.notes} onChange={setC('notes')} maxLength={500} />
-                    </label>
-                    {error && <p className="form-error">{error}</p>}
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <button type="button" className="btn btn-outline" onClick={() => setStep('cart')}>
-                        {s.order.back}
-                      </button>
-                      <button type="submit" className="btn btn-gold" style={{ flex: 1 }} disabled={busy || belowMin}>
-                        {s.order.place} · {price(subtotal + fee)}
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                <div className="pay-options" aria-label={s.order.payment}>
-                  <span className="on">{s.order.cash[mode]}</span>
-                  {['PayPal', 'Kreditkarte', 'Apple Pay'].map((p) => (
-                    <span key={p} title={s.order.soon}>
-                      {p} · {s.order.soon}
-                    </span>
-                  ))}
-                </div>
-              </>
+                <label className="field">
+                  <span>{t.menu.pickupTime}</span>
+                  <select value={when} onChange={(e) => setWhen(e.target.value)}>
+                    <option value="asap">
+                      {s.order.asap} (ca. {ordering.pickupMinutes || 25} Min.)
+                    </option>
+                    {timeOptions(status, ordering.pickupMinutes || 25).map((o) => (
+                      <option key={o} value={o}>
+                        {time(o)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>{t.menu.name}</span>
+                  <input required autoComplete="name" placeholder={t.menu.namePh} value={customer.name} onChange={setC('name')} />
+                </label>
+                <label className="field">
+                  <span>{t.menu.phone}</span>
+                  <input required type="tel" autoComplete="tel" placeholder={t.menu.phonePh} value={customer.phone} onChange={setC('phone')} />
+                </label>
+                <label className="field">
+                  <span>{t.menu.email}</span>
+                  <input type="email" autoComplete="email" placeholder="name@example.com" value={customer.email} onChange={setC('email')} />
+                </label>
+                <label className="field">
+                  <span>{t.menu.note}</span>
+                  <input maxLength={500} placeholder={t.menu.notePh} value={customer.notes} onChange={setC('notes')} />
+                </label>
+                {error && <p className="form-error">{error}</p>}
+                <button type="submit" className="btn btn-green btn-block" disabled={!lines.length || !canOrder || busy}>
+                  {t.menu.place}
+                  {lines.length > 0 && ` · ${price(total)}`}
+                </button>
+                {!canOrder && site && <p className="basket-note">{t.menu.closed}</p>}
+                <p className="basket-note">{t.menu.payNote(site ? `${site.contact.street}, ${site.contact.zip} ${site.contact.city}` : '')}</p>
+              </form>
             )}
           </aside>
         </div>
       </section>
 
       {count > 0 && !placed && (
-        <button type="button" className="btn btn-gold cart-fab" onClick={() => cartRef.current?.scrollIntoView({ behavior: 'smooth' })}>
-          {s.order.yourOrder} ({count}) · {price(subtotal + fee)}
-        </button>
+        <a href="#warenkorb" className="btn btn-green cart-fab">
+          {t.menu.your} ({count}) · {price(total)}
+        </a>
       )}
     </>
   );

@@ -40,23 +40,23 @@ export const settings = {
   menuPdf: 'seed:speisekarte.pdf',
   content: {
     hero: {
-      eyebrow: t('Restaurant im Sportzentrum Kronau', 'Restaurant at the Kronau sports centre', 'Ресторан во спортскиот центар Кронау'),
-      title: t('Gut essen. Gemeinsam feiern.', 'Good food. Great celebrations.', 'Добра храна. Заеднички прослави.'),
+      eyebrow: t('Restaurant · Biergarten · Events', 'Restaurant · Beer garden · Events', 'Ресторан · Пивска градина · Настани'),
+      title: t('Gastfreundschaft, frisch vom Grill.', 'Hospitality, fresh off the grill.', 'Гостопримство, свежо од скара.'),
       text: t(
-        'Genießen Sie köstliches Essen, freundlichen Service und eine angenehme Atmosphäre – vom knusprigen Schnitzel bis zur Balkanplatte. Wir freuen uns auf Ihren Besuch!',
-        'Enjoy delicious food, friendly service and a pleasant atmosphere, from a crispy schnitzel to our Balkan platter. We look forward to your visit!',
-        'Уживајте во вкусна храна, љубезна услуга и пријатна атмосфера – од хрскав шницел до балканска плата. Се радуваме на Вашата посета!'
+        'Deutsche und Balkan-Küche im Sportzentrum Kronau – mit Biergarten, zwei Nebenzimmern und allen Gerichten auch zum Mitnehmen.',
+        'German and Balkan cuisine at the Kronau sports centre – with a beer garden, two function rooms and every dish available to take away.',
+        'Германска и балканска кујна во спортскиот центар Кронау – со пивска градина, две сали и сите јадења и за носење.'
       ),
       image: 'seed:gastraum-bar',
       visible: true,
     },
     welcome: {
       eyebrow: t('Willkommen', 'Welcome', 'Добредојдовте'),
-      title: t('Liebe Gäste,', 'Dear guests,', 'Драги гости,'),
+      title: t('Ein Clubhaus, in dem man gerne bleibt.', 'A clubhouse where people like to stay.', 'Клуб во кој сакате да останете.'),
       text: t(
-        'auf unserer Speisekarte finden Sie deutsche Klassiker, Steaks, Fisch und Spezialitäten vom Balkan – frisch zubereitet und mit Liebe serviert. Für Gruppen und Feierlichkeiten bieten wir gerne Buffets oder individuell abgestimmte Menüs nach Ihren Wünschen an.\n\nEs wäre uns eine große Ehre und Freude, Sie bald in unserem Lokal begrüßen zu dürfen.',
-        'our menu offers German classics, steaks, fish and Balkan specialities, freshly prepared and served with love. For groups and celebrations we are happy to offer buffets or set menus tailored to your wishes.\n\nIt would be a great honour and pleasure to welcome you to our restaurant soon.',
-        'во нашето мени ќе најдете германски класици, стекови, риба и балкански специјалитети – свежо подготвени и послужени со љубов. За групи и прослави со задоволство нудиме шведска маса или мени по Ваша желба.\n\nЗа нас ќе биде голема чест и задоволство наскоро да Ве пречекаме во нашиот локал.'
+        'Freuen Sie sich auf leckeres Essen, freundlichen Service und eine angenehme Atmosphäre. Ob Abendessen zu zweit, Sonntagsessen mit der Familie oder Feier mit allen Freunden – wir nehmen uns Zeit für Sie.\n\nFür Gruppen und Feierlichkeiten stellen wir Buffets oder individuelle Menüs nach Ihren Wünschen zusammen.',
+        'Expect delicious food, friendly service and a pleasant atmosphere. Whether dinner for two, Sunday lunch with the family or a party with all your friends – we take time for you.\n\nFor groups and celebrations we put together buffets or individual menus.',
+        'Ве очекува вкусна храна, љубезна услуга и пријатна атмосфера. Вечера за двајца, неделен ручек со семејството или прослава со сите пријатели – имаме време за Вас.\n\nЗа групи и прослави составуваме шведска маса или мени по мерка.'
       ),
       cardImages: ['seed:schnitzel', 'seed:raeuber-roellchen', 'seed:gastraum-bar'],
       visible: true,

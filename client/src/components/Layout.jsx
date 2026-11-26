@@ -1,184 +1,226 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useI18n, LANGS, LANG_NAMES } from '../i18n/I18nProvider.jsx';
-import { useSite, whatsappHref } from '../lib/SiteProvider.jsx';
+import { useT } from '../i18n/olympia.js';
+import { useSite, whatsappHref, telHref } from '../lib/SiteProvider.jsx';
 import CookieBar from './CookieBar.jsx';
+import { hoursText } from './Contact.jsx';
 
 export const FULL_NAME = 'VfR Clubhaus Olympia';
 
-// Round crest with "VfR" and the name next to it (the restaurant has no logo file yet).
-export function Crest({ size = 44 }) {
+// Round mark with an italic "O" (the restaurant has no logo file yet).
+export function Crest({ size = 38 }) {
   return (
     <svg className="crest" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="30" fill="var(--green-900)" stroke="var(--gold)" strokeWidth="2.5" />
-      <circle cx="32" cy="32" r="24.5" fill="none" stroke="var(--gold)" strokeWidth="0.8" opacity="0.6" />
-      <text x="32" y="38.5" textAnchor="middle" fontFamily="DM Serif Display, Georgia, serif" fontSize="19" fill="var(--gold)">
-        VfR
+      <circle cx="32" cy="32" r="31" fill="var(--green-900)" />
+      <circle cx="32" cy="32" r="26" fill="none" stroke="var(--gold)" strokeWidth="1" opacity="0.55" />
+      <text x="32" y="42" textAnchor="middle" fontFamily="'Playfair Display', Georgia, serif" fontStyle="italic" fontSize="30" fill="var(--gold-light)">
+        O
       </text>
     </svg>
   );
 }
 
-export function Brand() {
+export function Brand({ light = false }) {
+  const t = useT();
   return (
-    <Link to="/" className="brand" aria-label={`${FULL_NAME} – Start`}>
+    <Link to="/" className={`brand ${light ? 'light' : ''}`} aria-label={`${FULL_NAME} – Start`}>
       <Crest />
       <span className="brand-text">
-        <span className="brand-small">VfR Clubhaus</span>
-        <span className="brand-big">Olympia</span>
+        <span className="brand-big">Clubhaus Olympia</span>
+        <span className="brand-small">{t.brandSub}</span>
       </span>
     </Link>
   );
 }
 
+// "DE / EN / MK" as in the design.
 export function LangSwitch() {
   const { lang, setLang } = useI18n();
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-
-  // Closes the list on a click outside or Escape.
-  useEffect(() => {
-    if (!open) return;
-    const onClick = (e) => !ref.current?.contains(e.target) && setOpen(false);
-    const onKey = (e) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('mousedown', onClick);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onClick);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
   return (
-    <div className="lang-switch" ref={ref}>
-      <button type="button" className="lang-current" aria-haspopup="true" aria-expanded={open} aria-label="Language / Sprache" onClick={() => setOpen((o) => !o)}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3 12h18M12 3c2.5 2.7 3.7 5.7 3.7 9s-1.2 6.3-3.7 9c-2.5-2.7-3.7-5.7-3.7-9S9.5 5.7 12 3z" />
-        </svg>
-        {lang.toUpperCase()}
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-          <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        </svg>
-      </button>
-      {open && (
-        <ul className="lang-menu">
-          {LANGS.map((l) => (
-            <li key={l}>
-              <button
-                type="button"
-                lang={l}
-                aria-current={lang === l}
-                onClick={() => {
-                  setLang(l);
-                  setOpen(false);
-                }}
-              >
-                <span className="lang-code">{l.toUpperCase()}</span>
-                {LANG_NAMES[l]}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className="lang-inline" role="group" aria-label="Language / Sprache">
+      {LANGS.map((l, i) => (
+        <span key={l}>
+          {i > 0 && <i aria-hidden="true">/</i>}
+          <button type="button" lang={l} title={LANG_NAMES[l]} aria-pressed={lang === l} onClick={() => setLang(l)}>
+            {l.toUpperCase()}
+          </button>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function TopBar() {
+  const { site } = useSite();
+  const t = useT();
+  const c = site?.contact;
+  return (
+    <div className="topbar">
+      <div className="container">
+        <span>{c ? `${c.street} · ${c.zip} ${c.city}` : ''}</span>
+        <span className="topbar-right">
+          {c?.phone && <a href={telHref(c.phone)}>{c.phone}</a>}
+          <span className="topbar-hours">{t.topHours}</span>
+        </span>
+      </div>
     </div>
   );
 }
 
 function Header() {
-  const { s } = useI18n();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const location = useLocation();
 
   useEffect(() => setOpen(false), [location.pathname, location.hash]);
 
   const links = [
-    ['/speisekarte', s.nav.menu],
-    ['/bestellen', s.nav.order],
-    ['/feiern', s.nav.events],
-    ['/galerie', s.nav.gallery],
-    ['/#kontakt', s.nav.contact],
+    ['/', t.nav.home],
+    ['/speisekarte', t.nav.menu],
+    ['/reservieren', t.nav.reserve],
+    ['/feiern', t.nav.events],
+    ['/galerie', t.nav.gallery],
+    ['/bewertungen', t.nav.reviews],
+    ['/kontakt', t.nav.contact],
   ];
 
   return (
     <header className="site-header">
-      <div className="container">
+      <TopBar />
+      <div className="container header-main">
         <Brand />
         <nav className={`main-nav ${open ? 'open' : ''}`} aria-label="Main">
-          {links.map(([to, label]) =>
-            to.includes('#') ? (
-              <Link key={to} to={to} className="nav-link">
-                {label}
-              </Link>
-            ) : (
-              <NavLink key={to} to={to} className="nav-link">
+          <div className="nav-links">
+            {links.map(([to, label]) => (
+              <NavLink key={to} to={to} end={to === '/'} className="nav-link">
                 {label}
               </NavLink>
-            )
-          )}
-          <LangSwitch />
-          <Link to="/reservieren" className="btn btn-gold header-book">
-            {s.nav.book}
-          </Link>
+            ))}
+          </div>
+          <div className="nav-actions">
+            <LangSwitch />
+            <Link to="/bestellen" className="btn btn-outline-dark btn-sm">
+              {t.nav.order}
+            </Link>
+            <Link to="/reservieren" className="btn btn-green btn-sm">
+              {t.nav.book}
+            </Link>
+          </div>
         </nav>
-        {/* On phones the language switch sits next to the menu button instead of inside the menu. */}
-        <div className="header-actions">
-          <LangSwitch />
-          <button
-            type="button"
-            className="menu-toggle"
-            aria-expanded={open}
-            aria-label="Menu"
-            onClick={() => setOpen((o) => !o)}
-          >
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-            </svg>
-          </button>
-        </div>
+        <button type="button" className="menu-toggle" aria-expanded={open} aria-label="Menu" onClick={() => setOpen((o) => !o)}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
+        </button>
       </div>
     </header>
   );
 }
 
 export function Footer({ extended = true }) {
-  const { s } = useI18n();
+  const { s, time } = useI18n();
+  const t = useT();
   const { site } = useSite();
+  const c = site?.contact || {};
+  const byDay = Object.fromEntries((site?.hours || []).map((h) => [h.day, h]));
   return (
     <footer className="site-footer">
       <div className="container">
-        <Link to="/" className="footer-brand">
-          <Crest size={52} />
-          <span className="brand-name">{FULL_NAME}</span>
-        </Link>
-        <nav aria-label="Footer">
-          <Link to="/impressum">{s.footer.imprint}</Link>
-          <Link to="/datenschutz">{s.footer.privacy}</Link>
-          <button type="button" className="linklike" onClick={() => window.dispatchEvent(new Event('open-cookie-settings'))}>
-            {s.footer.cookies}
-          </button>
-          {extended && site?.social?.instagram && (
-            <a href={`https://www.instagram.com/${site.social.instagram}/`} target="_blank" rel="noreferrer">
-              Instagram
-            </a>
-          )}
-          {extended && site?.social?.facebook && (
-            <a href={site.social.facebook} target="_blank" rel="noreferrer">
-              Facebook
-            </a>
-          )}
-        </nav>
-      </div>
-      <div className="container footer-credit">
-        <span>© {new Date().getFullYear()} {FULL_NAME}</span>
-        <span>
-          {s.footer.madeBy}{' '}
-          <a href="https://miora.mk" target="_blank" rel="noreferrer">
-            miora.mk
-          </a>
-        </span>
+        {extended && (
+          <div className="footer-cta">
+            <h2>
+              {t.footer.cta[0]}
+              <em>{t.footer.cta[1]}</em>
+            </h2>
+            <div className="footer-cta-actions">
+              <Link to="/reservieren" className="btn btn-gold">
+                {t.nav.book}
+              </Link>
+              <Link to="/feiern#anfrage" className="btn btn-ghost">
+                {t.footer.plan}
+              </Link>
+            </div>
+          </div>
+        )}
+        {extended && site && (
+          <div className="footer-grid">
+            <div>
+              <h3 className="footer-name">Clubhaus Olympia</h3>
+              <p>{t.footer.about}</p>
+            </div>
+            <div>
+              <h4>{t.footer.address}</h4>
+              <p>
+                {c.street}
+                <br />
+                {c.zip} {c.city}
+                <br />
+                {c.mapsUrl && (
+                  <a className="gold-link" href={c.mapsUrl} target="_blank" rel="noreferrer">
+                    {t.footer.directions}
+                  </a>
+                )}
+              </p>
+            </div>
+            <div>
+              <h4>{t.footer.contact}</h4>
+              <p>
+                <a href={telHref(c.phone)}>{c.phone}</a>
+                {c.whatsapp && (
+                  <>
+                    <br />
+                    <a href={telHref(c.whatsapp)}>{c.whatsapp}</a>
+                  </>
+                )}
+                {c.email && (
+                  <>
+                    <br />
+                    <a href={`mailto:${c.email}`}>{c.email}</a>
+                  </>
+                )}
+              </p>
+            </div>
+            <div>
+              <h4>{t.footer.hours}</h4>
+              <p>
+                {s.daysShort[1]} – {s.daysShort[2]}: {byDay[1]?.closed ? s.closed : hoursText(byDay[1], time)}
+                <br />
+                {s.daysShort[3]} – {s.daysShort[6]}: {hoursText(byDay[3], time) || s.closed}
+                <br />
+                {s.daysShort[0]}: {hoursText(byDay[0], time) || s.closed}
+              </p>
+            </div>
+          </div>
+        )}
+        <div className="footer-credit">
+          <span>© {new Date().getFullYear()} {FULL_NAME} Kronau</span>
+          <nav aria-label="Footer">
+            <Link to="/impressum">{s.footer.imprint}</Link>
+            <Link to="/datenschutz">{s.footer.privacy}</Link>
+            <button type="button" className="linklike" onClick={() => window.dispatchEvent(new Event('open-cookie-settings'))}>
+              {s.footer.cookies}
+            </button>
+            <span className="made-by">
+              {s.footer.madeBy}{' '}
+              <a href="https://miora.mk" target="_blank" rel="noreferrer">
+                miora.mk
+              </a>
+            </span>
+          </nav>
+        </div>
       </div>
     </footer>
+  );
+}
+
+// "Home / Menu" line above page titles.
+export function Crumb({ label }) {
+  const t = useT();
+  return (
+    <nav className="crumb" aria-label="Breadcrumb">
+      <Link to="/">{t.home}</Link> / <span>{label}</span>
+    </nav>
   );
 }
 
