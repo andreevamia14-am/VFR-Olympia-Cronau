@@ -50,7 +50,8 @@ export function MapCard({ site }) {
   const { s, num } = useI18n();
   const consent = useConsent();
   const c = site.contact || {};
-  const query = encodeURIComponent(`${FULL_NAME} ${c.street || ''} ${c.zip || ''} ${c.city || ''}`);
+  // Name as on the Google Business profile, so the map shows the restaurant with its rating.
+  const query = encodeURIComponent(`Gaststätte VFR Clubhaus Olympia 2025, ${c.street || ''}, ${c.zip || ''} ${c.city || ''}`);
   return (
     <div className="map-card">
       {consent === 'maps' ? (

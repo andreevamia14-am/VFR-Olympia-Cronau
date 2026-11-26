@@ -200,8 +200,8 @@ export default function Order() {
                 </span>
               ))}
               {site?.menuPdf && (
-                <a className="pill" href={site.menuPdf} target="_blank" rel="noreferrer">
-                  PDF ↓
+                <a className="pill pill-dark" href={site.menuPdf} target="_blank" rel="noreferrer" download="Speisekarte-VfR-Clubhaus-Olympia.pdf">
+                  {t.menu.pdf} ↓
                 </a>
               )}
             </div>

@@ -5,7 +5,8 @@
 
 // German, English and Macedonian. Serbian, Croatian and Bosnian stay empty (the site falls back to German).
 const t = (de, en = de, mk = de) => ({ de, en, mk, sr: '', hr: '', bs: '', unchecked: [] });
-const mapsQuery = 'https://www.google.com/maps/search/?api=1&query=VfR+Clubhaus+Olympia+Im+Sportzentrum+1+76709+Kronau';
+// Google Business profile "Gaststätte VFR Clubhaus Olympia 2025" (opens the place with its reviews and the "Write a review" button).
+const mapsQuery = 'https://www.google.com/maps?cid=9591808819523286686';
 
 export const settings = {
   key: 'site',
@@ -22,7 +23,8 @@ export const settings = {
     mapsUrl: mapsQuery,
   },
   social: { instagram: '', facebook: '' },
-  google: { url: mapsQuery, writeReviewUrl: mapsQuery },
+  // Rating as shown on Google (November 2026); the owners can update it in the admin.
+  google: { rating: 4.5, reviewCount: 143, url: mapsQuery, writeReviewUrl: mapsQuery },
   reviews: [],
   // Monday and Tuesday closed; Sunday (and public holidays) with a break in the afternoon.
   hours: [

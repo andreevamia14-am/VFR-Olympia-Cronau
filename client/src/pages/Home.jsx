@@ -304,7 +304,7 @@ function Moments({ gallery }) {
 }
 
 function Quote({ site }) {
-  const { tx } = useI18n();
+  const { tx, num } = useI18n();
   const t = useT();
   const [review, setReview] = useState(null);
   useEffect(() => {
@@ -325,7 +325,10 @@ function Quote({ site }) {
             <p className="muted">{q.who}</p>
           </>
         ) : (
-          <blockquote>{t.quote.empty}</blockquote>
+          <>
+            <blockquote>{t.quote.empty}</blockquote>
+            {site.google?.rating && <p className="muted">{t.quote.google(num(site.google.rating), site.google.reviewCount)}</p>}
+          </>
         )}
         <Link to="/bewertungen" className="u-link">
           {t.quote.all} →

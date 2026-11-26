@@ -2088,3 +2088,98 @@ a:hover .pic img,
     font-size: 2.5rem;
   }
 }
+
+/* Google rating strip on the reviews page */
+.google-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+
+.google-strip > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.google-strip strong {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 2rem;
+  color: var(--ink);
+}
+
+.google-strip .stars {
+  color: var(--gold);
+}
+
+.google-strip-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Language button (replaces the inline DE / EN / MK) */
+.site-header .lang-current {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 7px 10px;
+}
+
+.site-header .lang-current:hover,
+.site-header .lang-current[aria-expanded='true'] {
+  border-color: var(--green-900);
+}
+
+.lang-code {
+  color: var(--gold-dark);
+}
+
+.lang-menu button[aria-current='true'] {
+  background: var(--green-900);
+  color: #fff;
+}
+
+.header-mobile {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.brand-big {
+  font-size: 1.35rem;
+}
+
+@media (max-width: 1040px) {
+  .header-mobile {
+    display: flex;
+  }
+
+  .main-nav .lang-switch {
+    display: none;
+  }
+
+  .header-mobile .lang-menu {
+    right: 0;
+    left: auto;
+  }
+}
+
+.pill.pill-dark {
+  background: var(--green-900);
+  border-color: var(--green-900);
+  color: #fff;
+  font-weight: 600;
+}

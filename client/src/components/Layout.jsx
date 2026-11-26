@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useI18n, LANGS, LANG_NAMES } from '../i18n/I18nProvider.jsx';
 import { useT } from '../i18n/olympia.js';
@@ -8,24 +8,10 @@ import { hoursText } from './Contact.jsx';
 
 export const FULL_NAME = 'VfR Clubhaus Olympia';
 
-// Round mark with an italic "O" (the restaurant has no logo file yet).
-export function Crest({ size = 38 }) {
-  return (
-    <svg className="crest" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="31" fill="var(--green-900)" />
-      <circle cx="32" cy="32" r="26" fill="none" stroke="var(--gold)" strokeWidth="1" opacity="0.55" />
-      <text x="32" y="42" textAnchor="middle" fontFamily="'Playfair Display', Georgia, serif" fontStyle="italic" fontSize="30" fill="var(--gold-light)">
-        O
-      </text>
-    </svg>
-  );
-}
-
 export function Brand({ light = false }) {
   const t = useT();
   return (
     <Link to="/" className={`brand ${light ? 'light' : ''}`} aria-label={`${FULL_NAME} – Start`}>
-      <Crest />
       <span className="brand-text">
         <span className="brand-big">Clubhaus Olympia</span>
         <span className="brand-small">{t.brandSub}</span>
@@ -34,19 +20,57 @@ export function Brand({ light = false }) {
   );
 }
 
-// "DE / EN / MK" as in the design.
+// Language button with a small list (DE / EN / MK).
 export function LangSwitch() {
   const { lang, setLang } = useI18n();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  // Closes the list on a click outside or Escape.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onClick = (e) => !ref.current?.contains(e.target) && setOpen(false);
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
   return (
-    <div className="lang-inline" role="group" aria-label="Language / Sprache">
-      {LANGS.map((l, i) => (
-        <span key={l}>
-          {i > 0 && <i aria-hidden="true">/</i>}
-          <button type="button" lang={l} title={LANG_NAMES[l]} aria-pressed={lang === l} onClick={() => setLang(l)}>
-            {l.toUpperCase()}
-          </button>
-        </span>
-      ))}
+    <div className="lang-switch" ref={ref}>
+      <button type="button" className="lang-current" aria-haspopup="true" aria-expanded={open} aria-label="Language / Sprache" onClick={() => setOpen((o) => !o)}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3c2.5 2.7 3.7 5.7 3.7 9s-1.2 6.3-3.7 9c-2.5-2.7-3.7-5.7-3.7-9S9.5 5.7 12 3z" />
+        </svg>
+        {lang.toUpperCase()}
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        </svg>
+      </button>
+      {open && (
+        <ul className="lang-menu">
+          {LANGS.map((l) => (
+            <li key={l}>
+              <button
+                type="button"
+                lang={l}
+                aria-current={lang === l}
+                onClick={() => {
+                  setLang(l);
+                  setOpen(false);
+                }}
+              >
+                <span className="lang-code">{l.toUpperCase()}</span>
+                {LANG_NAMES[l]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -108,11 +132,14 @@ function Header() {
             </Link>
           </div>
         </nav>
-        <button type="button" className="menu-toggle" aria-expanded={open} aria-label="Menu" onClick={() => setOpen((o) => !o)}>
+        <div className="header-mobile">
+          <LangSwitch />
+          <button type="button" className="menu-toggle" aria-expanded={open} aria-label="Menu" onClick={() => setOpen((o) => !o)}>
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-          </svg>
-        </button>
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
   );

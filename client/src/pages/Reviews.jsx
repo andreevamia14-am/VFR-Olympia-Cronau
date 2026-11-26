@@ -127,13 +127,13 @@ export default function Reviews() {
               <Stars n={Math.round(average || 5)} />
             </div>
             <div className="rating-bars">
-              {dist.slice(0, 3).map(([n, c]) => (
+              {items.length > 0 && dist.slice(0, 3).map(([n, c]) => (
                 <div key={n}>
                   <span>{n}</span>
                   <i style={{ '--w': `${items.length ? (c / items.length) * 100 : 0}%` }} />
                 </div>
               ))}
-              <small>{count ? t.reviews.from(count) : t.reviews.none}</small>
+              <small>{data?.count ? t.reviews.from(count) : g.reviewCount ? t.reviews.onGoogle(g.reviewCount) : t.reviews.none}</small>
             </div>
           </div>
         </div>
@@ -146,6 +146,23 @@ export default function Reviews() {
 
       <section className="section-tight">
         <div className="container">
+          {g.url && (
+            <div className="google-strip">
+              <div>
+                <strong>{num(g.rating)}</strong>
+                <Stars n={Math.round(g.rating || 5)} />
+                <span>{t.reviews.onGoogle(g.reviewCount)}</span>
+              </div>
+              <div className="google-strip-actions">
+                <a className="btn btn-outline-dark" href={g.url} target="_blank" rel="noreferrer">
+                  {t.reviews.readGoogle}
+                </a>
+                <a className="btn btn-green" href={g.writeReviewUrl || g.url} target="_blank" rel="noreferrer">
+                  {t.reviews.google}
+                </a>
+              </div>
+            </div>
+          )}
           {data && !items.length && <p className="reviews-empty">{t.reviews.empty}</p>}
           <div className="review-cards">
             {items.map((r) => (
