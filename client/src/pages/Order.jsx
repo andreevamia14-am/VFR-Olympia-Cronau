@@ -264,18 +264,41 @@ export default function Order() {
 
   useEffect(() => storage.set(CART_KEY, JSON.stringify(cart)), [cart]);
 
-  // Highlights the tab of the section in view.
+  // Highlights the tab of the section being read: the last group whose top has passed the sticky tab bar.
   useEffect(() => {
-    if (!groups.length || !('IntersectionObserver' in window)) return undefined;
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.dataset.group)), {
-      rootMargin: '-35% 0px -60% 0px',
-    });
-    groups.forEach((g) => {
-      const el = document.getElementById(`karte-${g.id}`);
-      if (el) io.observe(el);
-    });
-    return () => io.disconnect();
-  }, [groups]);
+    if (!groups.length) return undefined;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = 180; // header + tab bar + a little air
+      let current = groups[0].id;
+      for (const g of groups) {
+        const el = document.getElementById(`karte-${g.id}`);
+        if (el && el.getBoundingClientRect().top <= line) current = g.id;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [groups, view]);
+
+  // Keeps the highlighted tab visible in the (horizontally scrolling) tab bar on phones.
+  useEffect(() => {
+    const tab = document.querySelector(`.menu-tabs a[data-tab="${active}"]`);
+    const bar = tab?.parentElement;
+    if (tab && bar && bar.scrollWidth > bar.clientWidth) {
+      bar.scrollTo({ left: tab.offsetLeft - bar.clientWidth / 2 + tab.clientWidth / 2, behavior: 'smooth' });
+    }
+  }, [active]);
 
   const ordering = site?.ordering || {};
   const status = site?.status;
@@ -378,6 +401,7 @@ export default function Order() {
                 <a
                   key={g.id}
                   href={`#karte-${g.id}`}
+                  data-tab={g.id}
                   className={active === g.id ? 'on' : ''}
                   onClick={(e) => {
                     e.preventDefault();
