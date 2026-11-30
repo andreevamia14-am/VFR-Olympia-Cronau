@@ -92,57 +92,63 @@ const DRINKS = [
   'rotwein',
 ];
 
-// The printed menu pages as images, with a zoomed view on tap.
-function DigitalCard({ pages, onOrder }) {
+// Digital menu card: the food menu set like a printed card (no ordering buttons, no PDF scans).
+function DigitalCard({ groups, groupName, onOrder }) {
+  const { tx, price, lang } = useI18n();
   const t = useT();
-  const [open, setOpen] = useState(null);
-  useEffect(() => {
-    if (open === null) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Escape') setOpen(null);
-      if (e.key === 'ArrowRight') setOpen((i) => Math.min(pages.length - 1, i + 1));
-      if (e.key === 'ArrowLeft') setOpen((i) => Math.max(0, i - 1));
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, pages.length]);
   return (
     <section className="section-tight">
       <div className="container">
-        <p className="muted card-intro">{t.menu.cardIntro}</p>
-        <div className="card-pages">
-          {pages.map((src, i) => (
-            <button key={src} type="button" className="card-page" onClick={() => setOpen(i)} aria-label={t.menu.page(i + 1)}>
-              <img src={src} alt={t.menu.page(i + 1)} loading={i < 2 ? 'eager' : 'lazy'} />
-              <span>{t.menu.page(i + 1)}</span>
-            </button>
+        <div className="menu-card">
+          <header className="menu-card-head">
+            <span className="eyebrow">VfR · Kronau</span>
+            <h2>
+              Clubhaus <em>Olympia</em>
+            </h2>
+            <p className="muted">{t.menu.cardIntro}</p>
+          </header>
+          {groups.map((g) => (
+            <section key={g.id} className="menu-card-group">
+              <h3 className="menu-card-title">
+                <span>{groupName(g)}</span>
+              </h3>
+              {g.cats.map((c) => (
+                <div key={c._id} className="menu-card-cat">
+                  {(g.cats.length > 1 || tx(c.description)) && (
+                    <p className="menu-card-sub">
+                      {g.cats.length > 1 && <strong>{tx(c.name)}</strong>}
+                      {tx(c.description) && <span>{tx(c.description)}</span>}
+                    </p>
+                  )}
+                  <ul>
+                    {c.dishes.map((d) => (
+                      <li key={d._id} className={d.available ? '' : 'soldout'}>
+                        <div className="menu-card-line">
+                          {d.number && <span className="menu-card-no">{d.number}</span>}
+                          <span className="menu-card-name">
+                            {tx(d.name)}
+                            {d.vegetarian && <span className="badge">V</span>}
+                            {d.allergens && <sup>{d.allergens}</sup>}
+                          </span>
+                          <span className="m-dots" aria-hidden="true" />
+                          <span className="menu-card-price">{price(d.price)}</span>
+                        </div>
+                        {tx(d.description) && <p>{tx(d.description)}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
           ))}
+          <AllergenKey />
         </div>
         <div className="card-cta">
-          <button type="button" className="btn btn-green btn-lg" onClick={onOrder}>
+          <button type="button" className="btn btn-green btn-lg" onClick={onOrder} lang={lang}>
             {t.menu.cardOrder} →
           </button>
         </div>
       </div>
-      {open !== null && (
-        <div className="lightbox card-lightbox" role="dialog" aria-modal="true" onClick={() => setOpen(null)}>
-          <img src={pages[open]} alt={t.menu.page(open + 1)} onClick={(e) => e.stopPropagation()} />
-          <div className="card-lightbox-nav" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="btn btn-ghost btn-sm" disabled={open === 0} onClick={() => setOpen(open - 1)}>
-              ←
-            </button>
-            <span>
-              {open + 1} / {pages.length}
-            </span>
-            <button type="button" className="btn btn-ghost btn-sm" disabled={open === pages.length - 1} onClick={() => setOpen(open + 1)}>
-              →
-            </button>
-            <button type="button" className="btn btn-gold btn-sm" onClick={() => setOpen(null)}>
-              ✕
-            </button>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
@@ -363,7 +369,7 @@ export default function Order() {
       </div>
 
       {view === 'card' ? (
-        <DigitalCard pages={site?.menuPages || []} onOrder={() => setView('order')} />
+        <DigitalCard groups={groups} groupName={groupName} onOrder={() => setView('order')} />
       ) : (
         <>
           <nav className="menu-tabs" aria-label={s.menu.title}>

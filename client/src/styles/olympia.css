@@ -2304,3 +2304,162 @@ a:hover .pic img,
 .card-lightbox button {
   position: static;
 }
+
+/* ---------- Digital menu card (designed, no PDF scans) ---------- */
+.menu-card {
+  max-width: 920px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 56px 64px 40px;
+  box-shadow: 0 24px 60px rgba(19, 38, 28, 0.08);
+  position: relative;
+}
+
+.menu-card::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.menu-card-head {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.menu-card-head .eyebrow {
+  justify-content: center;
+}
+
+.menu-card-head h2 {
+  font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+  margin: 8px 0 8px;
+}
+
+.menu-card-head p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.menu-card-group {
+  margin-top: 36px;
+}
+
+.menu-card-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 1.7rem;
+  margin: 0 0 14px;
+  color: var(--green-900);
+}
+
+.menu-card-title::before,
+.menu-card-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.menu-card-title span {
+  font-style: italic;
+}
+
+.menu-card-sub {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin: 18px 0 6px;
+}
+
+.menu-card-sub strong {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  margin-bottom: 2px;
+}
+
+.menu-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menu-card li {
+  padding: 10px 0;
+}
+
+.menu-card li.soldout {
+  opacity: 0.45;
+}
+
+.menu-card-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.menu-card-no {
+  flex: none;
+  min-width: 2.2em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gold-dark);
+}
+
+.menu-card-name {
+  font-family: var(--serif);
+  font-size: 1.08rem;
+}
+
+.menu-card-name sup {
+  font-family: var(--sans);
+  font-size: 0.6rem;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.menu-card-price {
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.menu-card li > p {
+  margin: 2px 0 0 calc(2.2em + 10px);
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.menu-card .allergen-key {
+  margin-top: 36px;
+}
+
+@media (max-width: 640px) {
+  .menu-card {
+    padding: 36px 20px 28px;
+  }
+
+  .menu-card::before {
+    inset: 6px;
+  }
+
+  .menu-card .m-dots {
+    display: block;
+  }
+
+  .menu-card-line {
+    flex-wrap: nowrap;
+  }
+
+  .menu-card-name {
+    font-size: 1rem;
+  }
+}
