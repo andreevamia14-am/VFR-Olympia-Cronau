@@ -53,10 +53,11 @@ router.get(
 // ---------- Reservations ----------
 async function slotUsage(date) {
   const rows = await Reservation.aggregate([
-    { $match: { date, status: { $in: ['new', 'confirmed'] } } },
-    { $group: { _id: '$time', guests: { $sum: '$guests' } } },
+    // Each table booking takes one table; celebration and catering requests are planned separately.
+    { $match: { date, status: { $in: ['new', 'confirmed'] }, kind: { $nin: ['event', 'catering'] } } },
+    { $group: { _id: '$time', tables: { $sum: 1 } } },
   ]);
-  return Object.fromEntries(rows.map((r) => [r._id, r.guests]));
+  return Object.fromEntries(rows.map((r) => [r._id, r.tables]));
 }
 
 function bookableSlots(settings, date, usage) {
@@ -67,7 +68,7 @@ function bookableSlots(settings, date, usage) {
     !hours.closed && toMinutes(time) >= toMinutes(hours.open) && toMinutes(time) < toMinutes(hours.close) && !inBreak(hours, toMinutes(time));
   return settings.booking.slots.filter(inHours).map((time) => {
     const past = date < now.date || (date === now.date && toMinutes(time) <= now.minutes + 30);
-    const free = settings.booking.maxGuestsPerSlot - (usage[time] || 0);
+    const free = (settings.booking.maxTablesPerSlot || 40) - (usage[time] || 0);
     return { time, free: Math.max(0, free), available: !past && free > 0 };
   });
 }
@@ -103,7 +104,6 @@ router.post(
     const slot = bookableSlots(settings, date, await slotUsage(date)).find((s) => s.time === time);
     if (!slot?.available) throw httpError(409, 'This time is not available');
     // Large groups always go through personal confirmation, even if seats are short.
-    if (guests > slot.free && guests < settings.booking.groupThreshold) throw httpError(409, 'Not enough seats at this time');
 
     const reservation = await Reservation.create({
       date,

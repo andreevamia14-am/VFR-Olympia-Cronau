@@ -81,7 +81,7 @@ export default function Reservations() {
   const byDay = Object.fromEntries((summary.data || []).map((r) => [r._id, r]));
   const rows = list.data || [];
   const active = rows.filter((r) => ['new', 'confirmed'].includes(r.status));
-  const max = settings.data?.booking?.maxGuestsPerSlot || 24;
+  const max = settings.data?.booking?.maxTablesPerSlot || 40;
 
   const reloadAll = () => Promise.all([summary.reload(), list.reload()]);
   const setStatus = (id, status) => api.patch(`/admin/reservations/${id}`, { status }).then(reloadAll);
@@ -202,15 +202,17 @@ export default function Reservations() {
         </div>
 
         <div className="panel">
-          <h2>Seats booked per time</h2>
+          <h2>Tables booked per time</h2>
           {(settings.data?.booking?.slots || []).map((slot) => {
-            const used = active.filter((r) => r.time === slot).reduce((s, r) => s + r.guests, 0);
+            const tables = active.filter((r) => r.time === slot && !['event', 'catering'].includes(r.kind));
+            const used = tables.length;
+            const guests = tables.reduce((s, r) => s + r.guests, 0);
             return (
               <div key={slot} style={{ marginBottom: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
                   <span>{slot}</span>
                   <span className="muted">
-                    {used} / {max} seats
+                    {used} / {max} tables · {guests} guests
                   </span>
                 </div>
                 <div style={{ height: 6, background: '#eef0eb', borderRadius: 4 }}>

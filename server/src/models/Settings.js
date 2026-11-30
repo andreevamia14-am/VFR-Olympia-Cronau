@@ -75,6 +75,8 @@ const settingsSchema = new mongoose.Schema(
         default: ['12:00', '12:30', '13:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30'],
       },
       maxGuestsPerSlot: { type: Number, default: 24 },
+      // Capacity per time slot counted in tables (= table bookings); celebration and catering requests do not count
+      maxTablesPerSlot: { type: Number, default: 40 },
       groupThreshold: { type: Number, default: 12 },
       notifyEmail: String,
     },

@@ -311,8 +311,8 @@ export default function SettingsAdmin() {
               </label>
               <div className="row-2">
                 <label className="field">
-                  <span>Max. guests per time slot</span>
-                  <input type="number" min="1" value={s.booking.maxGuestsPerSlot} onChange={num('booking.maxGuestsPerSlot')} />
+                  <span>Tables per time slot</span>
+                  <input type="number" min="1" value={s.booking.maxTablesPerSlot ?? 40} onChange={num('booking.maxTablesPerSlot')} />
                 </label>
                 <label className="field">
                   <span>Groups from … are contacted personally</span>

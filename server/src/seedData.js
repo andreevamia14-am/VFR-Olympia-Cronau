@@ -91,8 +91,10 @@ export const settings = {
   },
   booking: {
     // Times outside the opening hours of a day (and in the Sunday break) are not offered.
-    slots: ['11:30', '12:00', '12:30', '13:00', '13:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'],
+    // One booking time per hour; up to 40 tables per hour.
+    slots: ['11:30', '12:30', '13:30', '17:00', '18:00', '19:00', '20:00', '21:00'],
     maxGuestsPerSlot: 40,
+    maxTablesPerSlot: 40,
     groupThreshold: 12,
     notifyEmail: '',
   },
