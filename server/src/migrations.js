@@ -4,6 +4,10 @@
 // Example: { id: '2027-01-new-prices', async up() { … } }
 import mongoose from 'mongoose';
 import Settings from './models/Settings.js';
+import Category from './models/Category.js';
+import Dish from './models/Dish.js';
+import { seedFile } from './seed.js';
+import * as data from './seedData.js';
 
 const migrations = [
   {
@@ -13,6 +17,27 @@ const migrations = [
       const settings = await Settings.get();
       settings.booking.slots = ['11:30', '12:30', '13:30', '17:00', '18:00', '19:00', '20:00', '21:00'];
       settings.booking.maxTablesPerSlot = 40;
+      await settings.save();
+    },
+  },
+  {
+    // New menu card with prices from December 2026: new dishes, senior / normal portions, no separate senior plates.
+    // The whole menu is rebuilt from seedData.js (it is the printed card); the PDF download is replaced as well.
+    id: '2026-12-new-menu-card',
+    async up() {
+      await Promise.all([Category.deleteMany({}), Dish.deleteMany({})]);
+      const cats = await Category.insertMany(data.categories.map((c, i) => ({ ...c, position: i })));
+      const bySlug = Object.fromEntries(cats.map((c) => [c.slug, c._id]));
+      const positions = {};
+      const dishes = await Promise.all(data.dishes.map(async (d) => ({ ...d, image: d.image ? await seedFile(d.image) : '' })));
+      await Dish.insertMany(
+        dishes.map((dish) => {
+          positions[dish.category] = (positions[dish.category] || 0) + 1;
+          return { ...dish, category: bySlug[dish.category], position: positions[dish.category] };
+        })
+      );
+      const settings = await Settings.get();
+      settings.menuPdf = await seedFile(data.settings.menuPdf);
       await settings.save();
     },
   },

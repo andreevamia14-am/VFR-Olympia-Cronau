@@ -4,7 +4,7 @@ import { api } from '../../lib/api.js';
 import { useLoad, euro, revealEditor } from './auth.jsx';
 import I18nField from './I18nField.jsx';
 
-const empty = { name: { de: '' }, description: { de: '' }, price: '', number: '', allergens: '', vegetarian: false, lockName: false, visible: true, available: true, image: '' };
+const empty = { name: { de: '' }, description: { de: '' }, price: '', seniorPrice: '', seniorNote: '', normalNote: '', number: '', allergens: '', vegetarian: false, lockName: false, visible: true, available: true, image: '' };
 
 function DishModal({ dish, categories, onClose, onSaved }) {
   const [f, setF] = useState({ ...empty, ...dish });
@@ -22,7 +22,8 @@ function DishModal({ dish, categories, onClose, onSaved }) {
     e.preventDefault();
     setBusy(true);
     try {
-      const body = { ...f, price: Number(String(f.price).replace(',', '.')) };
+      const senior = String(f.seniorPrice ?? '').trim();
+      const body = { ...f, price: Number(String(f.price).replace(',', '.')), seniorPrice: senior ? Number(senior.replace(',', '.')) : null };
       if (f._id) await api.put(`/admin/dishes/${f._id}`, body);
       else await api.post('/admin/dishes', body);
       onSaved();
@@ -62,6 +63,19 @@ function DishModal({ dish, categories, onClose, onSaved }) {
                 </option>
               ))}
             </select>
+          </label>
+        </div>
+        <div className="row-2">
+          <label className="field">
+            <span>Senior portion price (optional)</span>
+            <input inputMode="decimal" value={f.seniorPrice ?? ''} onChange={(e) => setF((x) => ({ ...x, seniorPrice: e.target.value }))} placeholder="e.g. 13,50 – empty = only one price" />
+          </label>
+          <label className="field">
+            <span>Portion sizes (optional): senior / normal</span>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input value={f.seniorNote || ''} maxLength={20} onChange={(e) => setF((x) => ({ ...x, seniorNote: e.target.value }))} placeholder="125 g" />
+              <input value={f.normalNote || ''} maxLength={20} onChange={(e) => setF((x) => ({ ...x, normalNote: e.target.value }))} placeholder="250 g" />
+            </div>
           </label>
         </div>
         <div className="row-2">
@@ -228,7 +242,10 @@ function DigitalMenu() {
                         ))}
                       </small>
                     </td>
-                    <td>{euro(d.price)}</td>
+                    <td>
+                      {typeof d.seniorPrice === 'number' && <small className="muted">{euro(d.seniorPrice)} / </small>}
+                      {euro(d.price)}
+                    </td>
                     <td>{d.vegetarian ? 'Vegetarian' : '—'}</td>
                     <td>
                       <label className="switch">

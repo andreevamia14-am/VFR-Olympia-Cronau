@@ -145,7 +145,7 @@ router.post(
   })
 );
 
-const DISH_KEYS = ['category', 'name', 'description', 'lockName', 'price', 'number', 'allergens', 'vegetarian', 'image', 'visible', 'available', 'position'];
+const DISH_KEYS = ['category', 'name', 'description', 'lockName', 'price', 'seniorPrice', 'seniorNote', 'normalNote', 'number', 'allergens', 'vegetarian', 'image', 'visible', 'available', 'position'];
 
 async function prepareDish(body) {
   const b = pick(body, DISH_KEYS);

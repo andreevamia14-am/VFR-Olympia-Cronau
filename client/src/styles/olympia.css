@@ -2463,3 +2463,44 @@ a:hover .pic img,
     font-size: 1rem;
   }
 }
+
+/* Dishes with a senior and a normal portion */
+.m-portions {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  max-width: 460px;
+}
+
+.m-portion {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--cream);
+  font-size: 0.82rem;
+}
+
+.m-portion-label small {
+  color: var(--muted);
+}
+
+.m-portion .m-plus,
+.m-portion .m-stepper button {
+  width: 28px;
+  height: 28px;
+}
+
+.m-portion .m-stepper {
+  flex-direction: row;
+  gap: 4px;
+}
+
+.basket-portion,
+.menu-card-price small {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.72rem;
+}

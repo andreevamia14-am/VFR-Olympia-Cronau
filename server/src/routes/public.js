@@ -221,7 +221,16 @@ router.post(
       .map((l) => {
         const dish = dishes.find((d) => d._id.equals(l.dish));
         const quantity = Math.min(50, Math.max(1, Number(l.quantity) || 0));
-        return dish && { dish: dish._id, name: dish.name.de, price: dish.price, quantity };
+        // portion 'senior' uses the smaller Seniorenportion when the dish has one
+        const senior = l.portion === 'senior' && typeof dish?.seniorPrice === 'number';
+        return (
+          dish && {
+            dish: dish._id,
+            name: senior ? `${dish.name.de} (Seniorenportion${dish.seniorNote ? `, ${dish.seniorNote}` : ''})` : dish.name.de,
+            price: senior ? dish.seniorPrice : dish.price,
+            quantity,
+          }
+        );
       })
       .filter(Boolean);
     if (!items.length) throw httpError(400, 'Your order is empty');

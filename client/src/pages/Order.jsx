@@ -52,12 +52,8 @@ const GROUPS = [
   },
   {
     id: 'kinder',
-    slugs: ['kinder', 'senioren'],
-    name: {
-      de: 'Kinder & Senioren',
-      en: 'Kids & seniors',
-      mk: 'Деца и сениори',
-    },
+    slugs: ['kinder'],
+    name: { de: 'Kinder', en: 'Kids', mk: 'Деца' },
   },
   {
     id: 'beilagen',
@@ -131,7 +127,14 @@ function DigitalCard({ groups, groupName, onOrder }) {
                             {d.allergens && <sup>{d.allergens}</sup>}
                           </span>
                           <span className="m-dots" aria-hidden="true" />
-                          <span className="menu-card-price">{price(d.price)}</span>
+                          <span className="menu-card-price">
+                            {typeof d.seniorPrice === 'number' && (
+                              <>
+                                <small>{t.menu.portion.senior}</small> {price(d.seniorPrice)} · <small>{t.menu.portion.normal}</small>{' '}
+                              </>
+                            )}
+                            {price(d.price)}
+                          </span>
                         </div>
                         {tx(d.description) && <p>{tx(d.description)}</p>}
                       </li>
@@ -170,12 +173,35 @@ function timeOptions(status, leadMinutes) {
   return out;
 }
 
-function DishLine({ dish, orderable, qty, onChange }) {
+// "+" button or − n + stepper for one portion of a dish.
+function AddControl({ label, qty, onChange }) {
+  const { s } = useI18n();
+  return qty ? (
+    <div className="m-stepper">
+      <button type="button" aria-label="−" onClick={() => onChange(-1)}>
+        −
+      </button>
+      <strong>{qty}</strong>
+      <button type="button" aria-label="+" onClick={() => onChange(1)}>
+        +
+      </button>
+    </div>
+  ) : (
+    <button type="button" className="m-plus" aria-label={`${label}: ${s.order.add}`} onClick={() => onChange(1)}>
+      +
+    </button>
+  );
+}
+
+// Dishes with a Seniorenportion show two prices, each with its own "+" (cart keys "id" and "id:s").
+function DishLine({ dish, orderable, cart, onChange }) {
   const { s, tx, price } = useI18n();
   const t = useT();
   const soldOut = !dish.available;
+  const hasSenior = typeof dish.seniorPrice === 'number';
+  const canAdd = orderable && !soldOut;
   return (
-    <li className={`m-row ${soldOut ? 'soldout' : ''}`}>
+    <li className={`m-row ${soldOut ? 'soldout' : ''} ${hasSenior ? 'has-portions' : ''}`}>
       <div className="m-row-main">
         <div className="m-row-title">
           <h4>
@@ -188,28 +214,35 @@ function DishLine({ dish, orderable, qty, onChange }) {
             {dish.allergens && <span className="allergens">{dish.allergens}</span>}
           </h4>
           <span className="m-dots" aria-hidden="true" />
-          <span className="m-price">{price(dish.price)}</span>
+          {!hasSenior && <span className="m-price">{price(dish.price)}</span>}
         </div>
         {tx(dish.description) && <p>{tx(dish.description)}</p>}
+        {hasSenior && (
+          <div className="m-portions">
+            {[
+              ['senior', `${dish._id}:s`, dish.seniorPrice, dish.seniorNote],
+              ['normal', dish._id, dish.price, dish.normalNote],
+            ].map(([kind, key, p, note]) => (
+              <div key={kind} className="m-portion">
+                <span className="m-portion-label">
+                  {t.menu.portion[kind]}
+                  {note && <small> · {note}</small>}
+                </span>
+                <span className="m-price">{price(p)}</span>
+                {canAdd && <AddControl label={`${tx(dish.name)} (${t.menu.portion[kind]})`} qty={cart[key]} onChange={(d) => onChange(key, d)} />}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
       {soldOut ? (
         <span className="m-note">{s.order.soldOut}</span>
       ) : !orderable ? (
         <span className="m-plus-placeholder" title={t.menu.notOrderable} />
-      ) : qty ? (
-        <div className="m-stepper">
-          <button type="button" aria-label="−" onClick={() => onChange(-1)}>
-            −
-          </button>
-          <strong>{qty}</strong>
-          <button type="button" aria-label="+" onClick={() => onChange(1)}>
-            +
-          </button>
-        </div>
+      ) : hasSenior ? (
+        <span className="m-plus-placeholder" />
       ) : (
-        <button type="button" className="m-plus" aria-label={`${tx(dish.name)}: ${s.order.add}`} onClick={() => onChange(1)}>
-          +
-        </button>
+        <AddControl label={tx(dish.name)} qty={cart[dish._id]} onChange={(d) => onChange(dish._id, d)} />
       )}
     </li>
   );
@@ -304,10 +337,16 @@ export default function Order() {
   const status = site?.status;
   const canOrder = ordering.enabled && status?.openNow && status.nowMinutes <= status.orderUntilMinutes;
 
+  // Cart keys: "<dishId>" for the normal portion, "<dishId>:s" for the Seniorenportion.
   const lines = Object.entries(cart)
-    .filter(([id, q]) => orderableDishes[id] && q > 0)
-    .map(([id, q]) => ({ dish: orderableDishes[id], quantity: q }));
-  const total = lines.reduce((sum, l) => sum + l.dish.price * l.quantity, 0);
+    .map(([key, q]) => {
+      const [id, portion] = key.split(':');
+      const dish = orderableDishes[id];
+      const senior = portion === 's' && typeof dish?.seniorPrice === 'number';
+      return dish && q > 0 && (portion !== 's' || senior) ? { key, dish, senior, unit: senior ? dish.seniorPrice : dish.price, quantity: q } : null;
+    })
+    .filter(Boolean);
+  const total = lines.reduce((sum, l) => sum + l.unit * l.quantity, 0);
   const count = lines.reduce((n, l) => n + l.quantity, 0);
 
   const change = (id, delta) =>
@@ -326,7 +365,7 @@ export default function Order() {
       const res = await api.post('/orders', {
         mode: 'pickup',
         time: when,
-        items: lines.map((l) => ({ dish: l.dish._id, quantity: l.quantity })),
+        items: lines.map((l) => ({ dish: l.dish._id, quantity: l.quantity, portion: l.senior ? 'senior' : 'normal' })),
         customer,
         notes: customer.notes,
         language: lang,
@@ -440,8 +479,8 @@ export default function Order() {
                               key={d._id}
                               dish={d}
                               orderable={c.orderable}
-                              qty={cart[d._id]}
-                              onChange={(delta) => change(d._id, delta)}
+                              cart={cart}
+                              onChange={change}
                             />
                           ))}
                         </ul>
@@ -478,18 +517,21 @@ export default function Order() {
                     ) : (
                       <ul className="basket-lines">
                         {lines.map((l) => (
-                          <li key={l.dish._id}>
+                          <li key={l.key}>
                             <div className="m-stepper small">
-                              <button type="button" aria-label="−" onClick={() => change(l.dish._id, -1)}>
+                              <button type="button" aria-label="−" onClick={() => change(l.key, -1)}>
                                 −
                               </button>
                               <strong>{l.quantity}</strong>
-                              <button type="button" aria-label="+" onClick={() => change(l.dish._id, 1)}>
+                              <button type="button" aria-label="+" onClick={() => change(l.key, 1)}>
                                 +
                               </button>
                             </div>
-                            <span>{tx(l.dish.name)}</span>
-                            <span>{price(l.dish.price * l.quantity)}</span>
+                            <span>
+                              {tx(l.dish.name)}
+                              {l.senior && <small className="basket-portion"> · {t.menu.portion.senior}</small>}
+                            </span>
+                            <span>{price(l.unit * l.quantity)}</span>
                           </li>
                         ))}
                       </ul>

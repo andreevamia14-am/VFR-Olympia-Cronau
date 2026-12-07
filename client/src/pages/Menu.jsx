@@ -18,7 +18,15 @@ export function DishRow({ dish }) {
         </h4>
         {tx(dish.description) && <p>{tx(dish.description)}</p>}
       </div>
-      <span className="price">{price(dish.price)}</span>
+      <span className="price">
+        {typeof dish.seniorPrice === 'number' && (
+          <>
+            <small>Senioren {price(dish.seniorPrice)}</small>
+            <br />
+          </>
+        )}
+        {price(dish.price)}
+      </span>
     </li>
   );
 }
