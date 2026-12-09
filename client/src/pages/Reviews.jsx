@@ -140,8 +140,8 @@ export default function Reviews() {
       </section>
 
       <div className="container pic-wide-pair">
-        <Pic src={seedPhoto('gastraum-bar')} label="Gastraum" />
-        <Pic src={seedPhoto('falafel-teller')} label="Biergarten" />
+        <Pic src={seedPhoto('saal-festtafel')} label="Festtafel" />
+        <Pic src={seedPhoto('balkanplatte-3')} label="Grillplatte" />
       </div>
 
       <section className="section-tight">

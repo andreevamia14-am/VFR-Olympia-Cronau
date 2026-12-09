@@ -117,8 +117,8 @@ export default function ContactPage() {
       <section className="section-tight">
         <div className="container">
           <div className="contact-pics">
-            <Pic src={site.content?.hero?.image || seedPhoto('gastraum-bar')} label="Clubhaus" />
-            <Pic src={seedPhoto('garnelen-spiesse')} label="Eingang" />
+            <Pic src={site.content?.hero?.image || seedPhoto('saal-gruen')} label="Clubhaus" />
+            <Pic src={seedPhoto('gastraum-mittag')} label="Gastraum" />
           </div>
           <div className="contact-cards">
             <div className="o-card">

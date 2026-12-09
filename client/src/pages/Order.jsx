@@ -418,8 +418,8 @@ export default function Order() {
       </section>
 
       <div className="container menu-photos">
-        <Pic src={seedPhoto('raeuber-roellchen')} label="Räuber-Röllchen" />
-        <Pic src={seedPhoto('garnelen-spiesse')} label="Garnelen-Spieße" />
+        <Pic src={seedPhoto('balkanplatte')} label="Balkanplatte" />
+        <Pic src={seedPhoto('garnelen-spiesse-2')} label="Garnelen-Spieße" />
       </div>
 
       <div className="container view-toggle" role="tablist">

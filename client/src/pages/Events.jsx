@@ -13,7 +13,18 @@ import { Pic, Reveal } from './Home.jsx';
 
 // The team reads requests in German, whatever language the guest used.
 const DE = strings.de.events;
-const OCCASION_PHOTOS = ['schnitzel', 'garnelen-spiesse', 'italia-salat', 'gastraum-bar', 'feta-salat', 'raeuber-roellchen'];
+const OCCASION_PHOTOS = ['geburtstag-deko', 'hochzeit-deko', 'deko-tisch', 'saal-u-tafel', 'saal-weiss', 'buffet-antipasti'];
+// Buffet and catering photos from the restaurant (shown as a photo strip on this page).
+const BUFFET_PHOTOS = [
+  ['buffet-feier', 'Buffet'],
+  ['spiesse-caprese', 'Caprese-Spieße'],
+  ['platte-baguette', 'Belegte Baguettes'],
+  ['grillgemuese-platte', 'Grillgemüse'],
+  ['buffet-warm', 'Warmes Buffet'],
+  ['kuchen-buffet', 'Kuchen'],
+  ['fingerfood-spiesse', 'Fingerfood'],
+  ['vorspeisen-teller', 'Vorspeisen'],
+];
 const EMPTY = { occasion: 0, date: '', guests: '', food: 1, name: '', phone: '', email: '', place: '', notes: '', privacy: false };
 
 function RequestForm({ initialKind }) {
@@ -185,7 +196,7 @@ export default function Events() {
               {t.events.cta}
             </a>
           </div>
-          <Pic src={site?.content?.events?.image || seedPhoto('gastraum-bar')} label="Nebenzimmer" className="ev-hero-pic" />
+          <Pic src={site?.content?.events?.image || seedPhoto('saal-gruen')} label="Nebenzimmer" className="ev-hero-pic" />
         </div>
         <div className="ev-stats">
           <div className="container">
@@ -211,6 +222,33 @@ export default function Events() {
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section sand buffet-section">
+        <div className="container">
+          <div className="o-head">
+            <div>
+              <span className="eyebrow">{t.events.buffetEyebrow}</span>
+              <h2>
+                {t.events.buffetTitle[0]}
+                <em>{t.events.buffetTitle[1]}</em>
+              </h2>
+              <p className="muted narrow">{t.events.buffetText}</p>
+            </div>
+            <a href="#anfrage" className="btn btn-green">
+              {t.events.cta}
+            </a>
+          </div>
+          <div className="buffet-mosaic">
+            {BUFFET_PHOTOS.map(([name, label], i) => (
+              <Reveal key={name} delay={(i % 4) * 60} className={`buffet-tile t${i}`}>
+                <Pic src={seedPhoto(name)} label={label}>
+                  <span className="buffet-label">{label}</span>
+                </Pic>
               </Reveal>
             ))}
           </div>

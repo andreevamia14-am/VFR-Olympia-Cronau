@@ -264,10 +264,10 @@ export default function Reserve() {
           </div>
 
           <aside className="reserve-side-col">
-            <Pic className="tall" src={site?.content?.reserve?.image || seedPhoto('gastraum-bar')} label="Biergarten" />
+            <Pic className="tall" src={site?.content?.reserve?.image || seedPhoto('gastraum-mittag')} label="Gastraum" />
             <div className="pic-pair">
-              <Pic src={seedPhoto('fitness-salat')} label="Gedeckter Tisch" />
-              <Pic src={seedPhoto('schweinelende-spaetzle')} label="Gastraum" />
+              <Pic src={seedPhoto('tisch-blumen')} label="Gedeckter Tisch" />
+              <Pic src={seedPhoto('steak-teller')} label="Steak-Teller" />
             </div>
             {site && (
               <div className="o-card dark-card hours-card">

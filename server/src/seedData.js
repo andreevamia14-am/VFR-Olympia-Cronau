@@ -51,7 +51,7 @@ export const settings = {
         'German and Balkan cuisine at the Kronau sports centre – with a beer garden, two function rooms and every dish available to take away.',
         'Германска и балканска кујна во спортскиот центар Кронау – со пивска градина, две сали и сите јадења и за носење.'
       ),
-      image: 'seed:gastraum-bar',
+      image: 'seed:balkanplatte',
       visible: true,
     },
     welcome: {
@@ -62,7 +62,8 @@ export const settings = {
         'Expect delicious food, friendly service and a pleasant atmosphere. Whether dinner for two, Sunday lunch with the family or a party with all your friends – we take time for you.\n\nFor groups and celebrations we put together buffets or individual menus.',
         'Ве очекува вкусна храна, љубезна услуга и пријатна атмосфера. Вечера за двајца, неделен ручек со семејството или прослава со сите пријатели – имаме време за Вас.\n\nЗа групи и прослави составуваме шведска маса или мени по мерка.'
       ),
-      cardImages: ['seed:schnitzel', 'seed:raeuber-roellchen', 'seed:gastraum-bar'],
+      // Home "Willkommen": first and third image are shown (hall set for a party, dining room)
+      cardImages: ['seed:saal-festtafel', 'seed:schnitzel-wiener', 'seed:gastraum-mittag'],
       visible: true,
     },
     seasonal: {
@@ -84,10 +85,10 @@ export const settings = {
         'We have two separate function rooms, ideal for birthdays, weddings, funeral receptions, christenings, communions, company events and other family celebrations. For events we have space for up to 180 guests. In the warmer months our cosy beer garden with 60 seats invites you to linger. We are happy to advise you in person and plan your celebration together with you!',
         'Располагаме со две посебни сали, идеални за родендени, свадби, даќи, крштевки, причести, фирмени настани и други семејни прослави. За настани имаме простор за до 180 лица. Во топлите месеци Ве очекува и нашата пријатна пивска градина со 60 места. Со задоволство ќе Ве советуваме лично и заедно ќе ја испланираме Вашата прослава!'
       ),
-      image: 'seed:gastraum-bar',
+      image: 'seed:saal-gruen',
       visible: true,
     },
-    reserve: { image: 'seed:gastraum-bar' },
+    reserve: { image: 'seed:gastraum-mittag' },
   },
   booking: {
     // Times outside the opening hours of a day (and in the Sunday break) are not offered.
@@ -107,18 +108,74 @@ export const settings = {
 
 // Gallery photos in display order (the first ones also appear on the home page).
 export const photos = [
-  ['gastraum-bar', 'rooms', 'Unser Gastraum'],
+  ['saal-festtafel', 'rooms', 'Festtafel im Nebenzimmer'],
+  ['balkanplatte', 'food', 'Balkanplatte für 2 Personen'],
+  ['buffet-antipasti', 'parties', 'Antipasti-Buffet'],
+  ['hochzeit-deko', 'rooms', 'Hochzeitsdekoration'],
+  ['garnelen-spiesse-2', 'food', 'Garnelen-Spieße'],
+  ['spiesse-caprese', 'parties', 'Caprese-Spieße'],
+  ['gastraum-mittag', 'rooms', 'Unser Gastraum'],
+  ['steak-teller', 'food', 'Steak-Teller'],
+  ['buffet-feier', 'parties', 'Buffet für Ihre Feier'],
+  ['saal-gruen', 'rooms', 'Saal für Gesellschaften'],
+  ['schnitzel-wiener', 'food', 'Schnitzel „Wiener Art“'],
+  ['grillgemuese-platte', 'parties', 'Grillgemüse-Platte'],
+  ['geburtstag-deko', 'rooms', 'Gedeckt zum Geburtstag'],
+  ['feta-salatteller', 'food', 'Feta Salatteller'],
+  ['buffet-warm', 'parties', 'Warmes Buffet'],
+  ['saal-u-tafel', 'rooms', 'Tafel in U-Form'],
+  ['cevapcici-teller', 'food', 'Cevapcici'],
+  ['platte-baguette', 'parties', 'Belegte Baguettes'],
+  ['deko-tisch', 'rooms', 'Tischdekoration'],
+  ['garnelen-salat', 'food', 'Garnelen-Salat'],
+  ['kuchen-buffet', 'parties', 'Kuchen-Buffet'],
+  ['festtafel-gruen', 'rooms', 'Festlich gedeckt'],
+  ['feuerteller', 'food', 'Feuerteller'],
+  ['buffet-roellchen', 'parties', 'Räuber-Röllchen vom Buffet'],
+  ['saal-weiss', 'rooms', 'Nebenzimmer'],
+  ['champignons-ueberbacken', 'food', 'Gegrillte Champignons'],
+  ['fingerfood-spiesse', 'parties', 'Fingerfood'],
+  ['tisch-blumen', 'rooms', 'Blumen auf der Festtafel'],
+  ['grillteller', 'food', 'Vom Grill'],
+  ['platte-gemuese', 'parties', 'Gemüseplatten'],
+  ['balkanplatte-3', 'food', 'Grillplatte'],
+  ['buffet-braten', 'parties', 'Braten am Buffet'],
+  ['dessert-crepe', 'food', 'Dessert'],
+  ['vorspeisen-teller', 'parties', 'Vorspeisenteller'],
+  ['gulasch-spaetzle', 'food', 'Aus unserer Küche'],
+  ['kuchen-blech', 'parties', 'Hausgemachter Kuchen'],
+  ['vegi-teller', 'food', 'Vegi-Teller'],
+  ['buffet-tafel', 'parties', 'Buffet'],
   ['raeuber-roellchen', 'food', 'Räuber-Röllchen'],
-  ['schnitzel', 'food', 'Schnitzel mit Kroketten'],
-  ['garnelen-spiesse', 'food', 'Garnelen-Spieße'],
-  ['gefuellte-champignons', 'food', 'Gegrillte Champignons'],
+  ['platte-peperoni', 'parties', 'Gegrillte Peperoni'],
+  ['spargel-schnitzel', 'food', 'Spargel mit Schnitzel'],
+  ['salat-buffet', 'parties', 'Salat vom Buffet'],
+  ['steak-salat', 'food', 'Steak auf Salat'],
+  ['buffet-hacksteak', 'parties', 'Hacksteaks vom Buffet'],
+  ['putenspiess-reis', 'food', 'Putenspieß mit Reis'],
+  ['kuchen-baiser', 'parties', 'Baiser-Kuchen'],
+  ['schweinelende-reis', 'food', 'Schweinelende'],
+  ['buffet-gemuese', 'parties', 'Gemüse vom Buffet'],
+  ['gastraum-bar', 'rooms', 'Die Theke'],
+  ['buffet-gratin', 'parties', 'Gratin vom Buffet'],
   ['fitness-salat', 'food', '„Fitness“ Salatteller'],
-  ['falafel-teller', 'food', '„Falafel“ Teller'],
-  ['schweinelende-spaetzle', 'food', 'Schweinelende mit Spätzle'],
   ['italia-salat', 'food', '„Italia“ Salatteller'],
-  ['feta-salat', 'food', 'Salat mit Schafskäse'],
-  ['wurstsalat', 'food', 'Aus unserer Küche'],
+  ['falafel-teller', 'food', '„Falafel“ Teller'],
 ];
+
+// Photos for dishes on the menu, by menu number (newer photos from the restaurant, December 2026).
+export const DISH_IMAGES = {
+  12: 'feuerteller',
+  14: 'champignons-ueberbacken',
+  24: 'feta-salatteller',
+  25: 'garnelen-salat',
+  30: 'schnitzel-wiener',
+  40: 'cevapcici-teller',
+  45: 'steak-teller',
+  46: 'balkanplatte',
+  61: 'garnelen-spiesse-2',
+  80: 'vegi-teller',
+};
 
 const INCL_SALAD = t('inkl. gemischtem Salat', 'served with a mixed salad', 'со мешана салата');
 // Categories where many dishes come as Seniorenportion or normal portion.
@@ -344,3 +401,8 @@ export const dishes = [
   x('rotwein', '236', 'Rotweinschorle', '0,2 l', 3.9, 'L'),
   x('rotwein', '236', 'Rotweinschorle', '0,5 l', 5.9, 'L'),
 ];
+
+for (const dish of dishes) {
+  if (DISH_IMAGES[dish.number]) dish.image = `seed:${DISH_IMAGES[dish.number]}`;
+}
+

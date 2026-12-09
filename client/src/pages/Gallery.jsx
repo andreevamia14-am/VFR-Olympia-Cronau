@@ -8,7 +8,7 @@ import { useT } from '../i18n/olympia.js';
 
 const FILTERS = ['all', 'food', 'rooms', 'parties', 'guests'];
 // Repeating mosaic pattern from the design.
-const SHAPES = ['wide tall', '', '', '', '', '', '', ''];
+const SHAPES = ['wide tall', '', '', 'tall', '', '', '', '', '', 'wide', '', ''];
 const MAX_MB = 10;
 
 function Upload() {

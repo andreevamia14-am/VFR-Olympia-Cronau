@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import Settings from './models/Settings.js';
 import Category from './models/Category.js';
 import Dish from './models/Dish.js';
+import Photo from './models/Photo.js';
 import { seedFile } from './seed.js';
 import * as data from './seedData.js';
 
@@ -38,6 +39,31 @@ const migrations = [
       );
       const settings = await Settings.get();
       settings.menuPdf = await seedFile(data.settings.menuPdf);
+      await settings.save();
+    },
+  },
+  {
+    // Photos from the restaurant (December 2026): gallery, dish photos and the big photos on the pages.
+    // Seed photos in the gallery are replaced in the new order; photos uploaded by guests or in the admin stay.
+    id: '2026-12-restaurant-photos',
+    async up() {
+      await Photo.deleteMany({ url: { $regex: '^/uploads/seed-' } });
+      const last = await Photo.findOne().sort('-position');
+      const start = (last?.position ?? -1) + 1;
+      const photos = [];
+      for (const [i, [name, category, caption]] of data.photos.entries()) {
+        photos.push({ url: await seedFile(`seed:${name}`), category, caption, position: start + i, source: 'admin', rightsConfirmed: true, status: 'published' });
+      }
+      await Photo.insertMany(photos);
+      for (const [number, name] of Object.entries(data.DISH_IMAGES)) {
+        await Dish.updateMany({ number: String(number) }, { image: await seedFile(`seed:${name}`) });
+      }
+      const settings = await Settings.get();
+      const c = data.settings.content;
+      settings.content.hero.image = await seedFile(c.hero.image);
+      settings.content.welcome.cardImages = await Promise.all(c.welcome.cardImages.map((x) => seedFile(x)));
+      settings.content.events.image = await seedFile(c.events.image);
+      settings.content.reserve.image = await seedFile(c.reserve.image);
       await settings.save();
     },
   },

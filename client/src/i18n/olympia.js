@@ -114,6 +114,9 @@ const de = {
     stats: [['180', 'Gäste maximal'], ['2', 'separate Nebenzimmer'], ['60', 'Plätze im Biergarten'], ['1:1', 'persönliche Beratung']],
     occEyebrow: 'Anlässe',
     occTitle: 'Der richtige Rahmen für jeden Anlass',
+    buffetEyebrow: 'Aus unserer Küche',
+    buffetTitle: ['Buffets ', '& Catering'],
+    buffetText: 'Antipasti, warme Buffets, Grillplatten, Fingerfood und hausgemachte Kuchen – so sieht es bei unseren Feiern aus. Wir stellen Ihr Buffet nach Ihren Wünschen zusammen.',
     occasions: [
       ['Geburtstage', 'Vom runden Geburtstag bis zum Kindergeburtstag – mit Buffet oder Menü.'],
       ['Hochzeiten', 'Feiern Sie Ihren Tag mit bis zu 180 Gästen in festlichem Rahmen.'],
@@ -290,6 +293,9 @@ const en = {
     stats: [['180', 'guests maximum'], ['2', 'separate side rooms'], ['60', 'seats in the beer garden'], ['1:1', 'personal consultation']],
     occEyebrow: 'Occasions',
     occTitle: 'The right setting for every occasion',
+    buffetEyebrow: 'From our kitchen',
+    buffetTitle: ['Buffets ', '& catering'],
+    buffetText: 'Antipasti, hot buffets, grill platters, finger food and homemade cakes – this is what our parties look like. We put your buffet together the way you like it.',
     occasions: [
       ['Birthdays', 'From milestone birthdays to kids’ parties – with buffet or set menu.'],
       ['Weddings', 'Celebrate your day with up to 180 guests in a festive setting.'],
@@ -466,6 +472,9 @@ const mk = {
     stats: [['180', 'гости најмногу'], ['2', 'посебни сали'], ['60', 'места во пивската градина'], ['1:1', 'лично советување']],
     occEyebrow: 'Поводи',
     occTitle: 'Вистинскиот амбиент за секој повод',
+    buffetEyebrow: 'Од нашата кујна',
+    buffetTitle: ['Шведска маса ', 'и кетеринг'],
+    buffetText: 'Антипасти, топла шведска маса, плати од скара, фингер-фуд и домашни колачи – вака изгледаат нашите прослави. Шведската маса ја составуваме по Ваша желба.',
     occasions: [
       ['Родендени', 'Од јубилејни до детски родендени – со шведска маса или мени.'],
       ['Свадби', 'Прославете го Вашиот ден со до 180 гости во свечен амбиент.'],

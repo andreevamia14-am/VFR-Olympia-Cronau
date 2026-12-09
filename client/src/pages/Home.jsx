@@ -66,7 +66,11 @@ function Hero({ site, dishes }) {
   const hero = site.content.hero;
   const today = site.status?.today;
   const [first, second] = splitTitle(tx(hero.title) || `${t.hero.title[0]} ${t.hero.title[1]}`);
-  const thumbs = dishes.filter((d) => d.image).slice(0, 2);
+  // Two small photos next to the hero text: a dish and a room set for a party.
+  const thumbs = [
+    { _id: 'cevapcici', image: seedPhoto('cevapcici-teller'), name: 'Cevapcici' },
+    { _id: 'saal', image: seedPhoto('saal-festtafel'), name: 'Festtafel' },
+  ];
   return (
     <section className="o-hero">
       {hero.image && <img className="o-hero-bg" src={hero.image} alt="" />}
@@ -182,7 +186,7 @@ function Welcome({ site }) {
   const { tx } = useI18n();
   const t = useT();
   const w = site.content.welcome;
-  const imgs = w.cardImages?.length ? w.cardImages : [seedPhoto('gastraum-bar'), seedPhoto('schnitzel')];
+  const imgs = w.cardImages?.length ? w.cardImages : [seedPhoto('saal-festtafel'), seedPhoto('schnitzel-wiener'), seedPhoto('gastraum-mittag')];
   return (
     <section className="section o-welcome">
       <div className="container o-split">
@@ -253,7 +257,7 @@ function Promos() {
     <section className="section">
       <div className="container o-promos">
         <Reveal as="article" className="o-promo dark-card">
-          <Pic src={seedPhoto('gastraum-bar')} label="Festtafel" />
+          <Pic src={seedPhoto('buffet-antipasti')} label="Buffet" />
           <div className="o-promo-body">
             <span className="eyebrow">{t.promo.events.eyebrow}</span>
             <h3>{t.promo.events.title}</h3>
@@ -264,7 +268,7 @@ function Promos() {
           </div>
         </Reveal>
         <Reveal as="article" className="o-promo ochre-card" delay={100}>
-          <Pic src={seedPhoto('raeuber-roellchen')} label="Essen zum Mitnehmen" />
+          <Pic src={seedPhoto('schnitzel-wiener')} label="Essen zum Mitnehmen" />
           <div className="o-promo-body">
             <span className="eyebrow">{t.promo.pickup.eyebrow}</span>
             <h3>{t.promo.pickup.title}</h3>

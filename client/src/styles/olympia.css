@@ -2504,3 +2504,93 @@ a:hover .pic img,
   font-weight: 500;
   font-size: 0.72rem;
 }
+
+/* Buffet & catering photo mosaic (Catering & Events page) */
+.buffet-mosaic {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 210px;
+  gap: 12px;
+}
+
+.buffet-tile .pic {
+  height: 100%;
+}
+
+.buffet-tile.t0 {
+  grid-row: span 2;
+}
+
+.buffet-tile.t3 {
+  grid-row: span 2;
+}
+
+.buffet-tile.t5 {
+  grid-column: span 2;
+}
+
+.buffet-label {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  background: rgba(19, 38, 28, 0.82);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+@media (max-width: 980px) {
+  .buffet-mosaic {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 180px;
+  }
+
+  .buffet-tile.t5 {
+    grid-column: span 1;
+  }
+}
+
+/* Layout fixes: full mosaic without gaps, six occasions in two rows of three */
+.buffet-tile.t2 {
+  grid-row: span 2;
+}
+
+.occ-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.occ-card .pic {
+  aspect-ratio: 16 / 9.5;
+}
+
+@media (max-width: 980px) {
+  .buffet-tile.t2 {
+    grid-row: span 1;
+  }
+
+  .occ-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .occ-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Gallery: four columns, holes filled */
+.gallery-grid {
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 230px;
+  grid-auto-flow: dense;
+}
+
+@media (max-width: 980px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 180px;
+  }
+}
