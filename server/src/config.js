@@ -13,6 +13,11 @@ export const config = {
   deeplKey: process.env.DEEPL_API_KEY || '',
   // Brevo sends email over HTTPS; Render's free plan blocks the SMTP ports.
   brevoKey: process.env.BREVO_API_KEY || '',
+  // Online payment (Stripe). Without a secret key orders are taken without payment.
+  stripe: {
+    secretKey: process.env.STRIPE_SECRET_KEY || '',
+    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
+  },
   smtp: {
     host: process.env.SMTP_HOST || '',
     port: Number(process.env.SMTP_PORT) || 587,

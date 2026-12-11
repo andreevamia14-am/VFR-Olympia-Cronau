@@ -31,6 +31,11 @@ services:
       # Email via Brevo (HTTPS API) – needed because the free plan blocks SMTP ports. Without a key mails are only logged.
       - key: BREVO_API_KEY
         sync: false
+      # Online payment for orders (Stripe). Without the secret key orders are taken without payment.
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
       # Alternative on a paid plan: SMTP.
       - key: SMTP_HOST
         sync: false

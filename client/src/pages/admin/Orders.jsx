@@ -4,7 +4,9 @@ import { useLoad, euro } from './auth.jsx';
 
 const NEXT = { new: 'preparing', preparing: 'ready', ready: 'completed' };
 const LABEL = { new: 'New', preparing: 'Preparing', ready: 'Ready', completed: 'Completed', cancelled: 'Cancelled' };
-const FILTERS = ['', 'new', 'preparing', 'ready', 'completed', 'cancelled'];
+// How the order is paid: online through Stripe, or at pickup (orders taken before online payment was switched on).
+const PAYMENT = { paid: '✓ Paid online', refunded: '↩ Refunded', none: 'Pay at pickup' };
+const FILTERS =['', 'new', 'preparing', 'ready', 'completed', 'cancelled'];
 
 export default function Orders() {
   const [filter, setFilter] = useState('');
@@ -16,7 +18,16 @@ export default function Orders() {
     return () => clearInterval(id);
   }, [reload]);
 
-  const setStatus = (id, status) => api.patch(`/admin/orders/${id}`, { status }).then(reload);
+  const setStatus = (id, status) =>
+    api
+      .patch(`/admin/orders/${id}`, { status })
+      .then(reload)
+      .catch((err) => window.alert(err.message));
+  // A paid order is refunded automatically when it is cancelled, so ask first.
+  const cancel = (o) => {
+    const msg = o.paymentStatus === 'paid' ? `Cancel order ${o.number}? The guest gets ${euro(o.total)} refunded automatically.` : `Cancel order ${o.number}?`;
+    if (window.confirm(msg)) setStatus(o._id, 'cancelled');
+  };
 
   return (
     <>
@@ -81,7 +92,7 @@ export default function Orders() {
                     </td>
                     <td>
                       {euro(o.total)}
-                      <small>Cash</small>
+                      <small className={`pay ${o.paymentStatus || 'none'}`}>{PAYMENT[o.paymentStatus] || PAYMENT.none}</small>
                     </td>
                     <td>
                       <span className={`status ${o.status}`}>{LABEL[o.status]}</span>
@@ -93,7 +104,7 @@ export default function Orders() {
                         </button>
                       )}{' '}
                       {['new', 'preparing'].includes(o.status) && (
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setStatus(o._id, 'cancelled')}>
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => cancel(o)}>
                           Cancel
                         </button>
                       )}

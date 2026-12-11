@@ -13,6 +13,7 @@ import authRoutes from './routes/auth.js';
 import adminRoutes from './routes/admin.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { uploadsRouter } from './lib/upload.js';
+import { webhook as stripeWebhook } from './lib/payments.js';
 import { renderIndex, robotsTxt, sitemapXml } from './lib/seo.js';
 
 const app = express();
@@ -34,6 +35,8 @@ app.use(
   })
 );
 app.use(cors({ origin: config.clientUrl }));
+// Stripe signs the raw request body, so its webhook is registered before the JSON parser.
+app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), stripeWebhook);
 app.use(express.json({ limit: '1mb' }));
 
 app.use('/uploads', uploadsRouter);

@@ -113,11 +113,11 @@ export function reservationMail(reservation, kind) {
 }
 
 const orderTexts = {
-  de: { subject: 'Ihre Bestellung Nr.', body: 'vielen Dank für Ihre Bestellung. Wir bereiten alles frisch für Sie zu.', pickup: 'Abholung', delivery: 'Lieferung', asap: 'so schnell wie möglich', total: 'Gesamt', cash: { pickup: 'Bezahlung bar bei Abholung.', delivery: 'Bezahlung bar bei Lieferung.' } },
-  en: { subject: 'Your order no.', body: 'thank you for your order. We are preparing everything fresh for you.', pickup: 'Pickup', delivery: 'Delivery', asap: 'as soon as possible', total: 'Total', cash: { pickup: 'Payment in cash on pickup.', delivery: 'Payment in cash on delivery.' } },
-  mk: { subject: 'Вашата нарачка бр.', body: 'Ви благодариме за нарачката. Сè подготвуваме свежо за Вас.', pickup: 'Подигнување', delivery: 'Достава', asap: 'што е можно побрзо', total: 'Вкупно', cash: { pickup: 'Плаќање во готово при подигнување.', delivery: 'Плаќање во готово при достава.' } },
-  sr: { subject: 'Vaša porudžbina br.', body: 'hvala na porudžbini. Sve pripremamo sveže za Vas.', pickup: 'Preuzimanje', delivery: 'Dostava', asap: 'što pre', total: 'Ukupno', cash: { pickup: 'Plaćanje gotovinom pri preuzimanju.', delivery: 'Plaćanje gotovinom pri dostavi.' } },
-  hr: { subject: 'Vaša narudžba br.', body: 'hvala na narudžbi. Sve pripremamo svježe za Vas.', pickup: 'Preuzimanje', delivery: 'Dostava', asap: 'što prije', total: 'Ukupno', cash: { pickup: 'Plaćanje gotovinom pri preuzimanju.', delivery: 'Plaćanje gotovinom pri dostavi.' } },
+  de: { subject: 'Ihre Bestellung Nr.', body: 'vielen Dank für Ihre Bestellung. Wir bereiten alles frisch für Sie zu.', pickup: 'Abholung', delivery: 'Lieferung', asap: 'so schnell wie möglich', total: 'Gesamt', paid: 'Bereits online bezahlt – vielen Dank.', cash: { pickup: 'Bezahlung bar bei Abholung.', delivery: 'Bezahlung bar bei Lieferung.' } },
+  en: { subject: 'Your order no.', body: 'thank you for your order. We are preparing everything fresh for you.', pickup: 'Pickup', delivery: 'Delivery', asap: 'as soon as possible', total: 'Total', paid: 'Already paid online – thank you.', cash: { pickup: 'Payment in cash on pickup.', delivery: 'Payment in cash on delivery.' } },
+  mk: { subject: 'Вашата нарачка бр.', body: 'Ви благодариме за нарачката. Сè подготвуваме свежо за Вас.', pickup: 'Подигнување', delivery: 'Достава', asap: 'што е можно побрзо', total: 'Вкупно', paid: 'Веќе платено онлајн – Ви благодариме.', cash: { pickup: 'Плаќање во готово при подигнување.', delivery: 'Плаќање во готово при достава.' } },
+  sr: { subject: 'Vaša porudžbina br.', body: 'hvala na porudžbini. Sve pripremamo sveže za Vas.', pickup: 'Preuzimanje', delivery: 'Dostava', asap: 'što pre', total: 'Ukupno', paid: 'Već plaćeno onlajn – hvala.', cash: { pickup: 'Plaćanje gotovinom pri preuzimanju.', delivery: 'Plaćanje gotovinom pri dostavi.' } },
+  hr: { subject: 'Vaša narudžba br.', body: 'hvala na narudžbi. Sve pripremamo svježe za Vas.', pickup: 'Preuzimanje', delivery: 'Dostava', asap: 'što prije', total: 'Ukupno', paid: 'Već plaćeno online – hvala.', cash: { pickup: 'Plaćanje gotovinom pri preuzimanju.', delivery: 'Plaćanje gotovinom pri dostavi.' } },
 };
 orderTexts.bs = orderTexts.hr;
 
@@ -132,14 +132,14 @@ export function orderMails(order, notifyEmail) {
   sendMail({
     to: order.customer.email,
     subject: `${l.subject} ${order.number} – VfR Clubhaus Olympia`,
-    text: `${(reservationTexts[language] || reservationTexts.de).hello} ${order.customer.name},\n\n${l.body}\n\n${orderLines(order)}\n${l.total}: ${euro(order.total)}\n\n${l[order.mode]}: ${when}\n${l.cash[order.mode]}\n\nVfR Clubhaus Olympia`,
+    text: `${(reservationTexts[language] || reservationTexts.de).hello} ${order.customer.name},\n\n${l.body}\n\n${orderLines(order)}\n${l.total}: ${euro(order.total)}\n\n${l[order.mode]}: ${when}\n${order.paymentStatus === 'paid' ? l.paid : l.cash[order.mode]}\n\nVfR Clubhaus Olympia`,
   });
   const c = order.customer;
   sendMail({
     to: notifyEmail,
     replyTo: c.email,
-    subject: `Neue Bestellung Nr. ${order.number}: ${order.mode === 'delivery' ? 'Lieferung' : 'Abholung'} ${order.time === 'asap' ? 'sofort' : order.time} – ${euro(order.total)}`,
-    text: `${orderLines(order)}\nGesamt: ${euro(order.total)}\n\n${c.name}\n${c.phone}\n${c.email}${c.address ? `\n${c.address}` : ''}${order.notes ? `\n\nHinweis: ${order.notes}` : ''}`,
+    subject: `Neue Bestellung Nr. ${order.number}${order.paymentStatus === 'paid' ? ' (bezahlt)' : ''}: ${order.mode === 'delivery' ? 'Lieferung' : 'Abholung'} ${order.time === 'asap' ? 'sofort' : order.time} – ${euro(order.total)}`,
+    text: `${orderLines(order)}\nGesamt: ${euro(order.total)}\n${order.paymentStatus === 'paid' ? 'BEREITS ONLINE BEZAHLT' : 'Bezahlung bei Abholung'}\n\n${c.name}\n${c.phone}\n${c.email}${c.address ? `\n${c.address}` : ''}${order.notes ? `\n\nHinweis: ${order.notes}` : ''}`,
   });
 }
 
@@ -152,14 +152,24 @@ const orderStatusTexts = {
   bs: { ready: ['je spremna', 'Vaša narudžba je spremna i možete je preuzeti. Prijatno!'], cancelled: ['je otkazana', 'nažalost, Vaša narudžba je otkazana. Za pitanja nas pozovite.'] },
 };
 
+const refundTexts = {
+  de: (sum) => `Den online bezahlten Betrag von ${sum} erstatten wir auf Ihr Zahlungsmittel zurück (je nach Bank 5–10 Tage).`,
+  en: (sum) => `We are refunding the ${sum} you paid online to your payment method (5–10 days depending on your bank).`,
+  mk: (sum) => `Платениот износ од ${sum} Ви го враќаме на картичката (5–10 дена, зависно од банката).`,
+  sr: (sum) => `Plaćeni iznos od ${sum} vraćamo na Vaše sredstvo plaćanja (5–10 dana, zavisno od banke).`,
+  hr: (sum) => `Plaćeni iznos od ${sum} vraćamo na Vaše sredstvo plaćanja (5–10 dana, ovisno o banci).`,
+};
+refundTexts.bs = refundTexts.sr;
+
 // Tells the guest that the order is ready or cancelled.
 export function orderStatusMail(order) {
   const [suffix, body] = (orderStatusTexts[order.language] || orderStatusTexts.de)[order.status];
   const l = orderTexts[order.language] || orderTexts.de;
   const hello = (reservationTexts[order.language] || reservationTexts.de).hello;
+  const refunded = order.paymentStatus === 'refunded' ? `\n\n${(refundTexts[order.language] || refundTexts.de)(euro(order.total))}` : '';
   return sendMail({
     to: order.customer.email,
     subject: `${l.subject} ${order.number} ${suffix} – VfR Clubhaus Olympia`,
-    text: `${hello} ${order.customer.name},\n\n${body}\n\n${orderLines(order)}\n${l.total}: ${euro(order.total)}\n\nVfR Clubhaus Olympia`,
+    text: `${hello} ${order.customer.name},\n\n${body}${refunded}\n\n${orderLines(order)}\n${l.total}: ${euro(order.total)}\n\nVfR Clubhaus Olympia`,
   });
 }

@@ -19,7 +19,8 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5",
     "multer": "^2.5.0",
-    "nodemailer": "^10.2.1"
+    "nodemailer": "^10.2.1",
+    "stripe": "^17.7.0"
   },
   "optionalDependencies": {
     "mongodb-memory-server": "^10.1.3"

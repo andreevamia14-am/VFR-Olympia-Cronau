@@ -264,6 +264,7 @@ export default function Order() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [placed, setPlaced] = useState(null);
+  const [checking, setChecking] = useState(false);
   const [active, setActive] = useState('vorspeisen');
   // ?ansicht=karte opens the digital menu card (the printed pages), otherwise the menu list with ordering.
   const [params, setParams] = useSearchParams();
@@ -357,6 +358,29 @@ export default function Order() {
       return next;
     });
 
+  // Back from Stripe's payment page: ?bezahlt=<session> after paying, ?abgebrochen=1 after cancelling.
+  const paidSession = params.get('bezahlt');
+  const payCancelled = params.get('abgebrochen') === '1';
+  useEffect(() => {
+    if (!paidSession) return;
+    let alive = true;
+    setChecking(true);
+    api
+      .get(`/orders/checkout/${encodeURIComponent(paidSession)}`)
+      .then((res) => {
+        if (!alive) return;
+        setPlaced(res);
+        if (res.paid) setCart({});
+        else setError(t.menu.payPending);
+      })
+      .catch(() => alive && setError(t.menu.payPending))
+      .finally(() => alive && setChecking(false));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paidSession]);
+
   async function placeOrder(e) {
     e.preventDefault();
     setError('');
@@ -370,11 +394,16 @@ export default function Order() {
         notes: customer.notes,
         language: lang,
       });
+      // With online payment the guest pays on Stripe's page first; the cart stays until the payment is confirmed.
+      if (res.checkoutUrl) {
+        window.location.assign(res.checkoutUrl);
+        return;
+      }
       setPlaced(res);
       setCart({});
+      setBusy(false);
     } catch (err) {
-      setError(err.status && err.status < 500 ? err.message : s.errors.generic);
-    } finally {
+      setError(err.status && (err.status < 500 || err.status === 502) ? err.message : s.errors.generic);
       setBusy(false);
     }
   }
@@ -496,17 +525,29 @@ export default function Order() {
                   <h2>{t.menu.your}</h2>
                   <span className="pill gold">{t.menu.items(count)}</span>
                 </header>
-                {placed ? (
+                {checking ? (
+                  <div className="basket-body success-box">
+                    <p className="muted">{t.menu.checking}</p>
+                  </div>
+                ) : placed ? (
                   <div className="basket-body success-box">
                     <div className="check-icon">✓</div>
-                    <h3>{s.order.thanks}</h3>
+                    <h3>{placed.paid ? t.menu.paidThanks : s.order.thanks}</h3>
                     <p>
                       {s.order.orderNo}: <strong>#{placed.number}</strong>
                       <br />
                       {t.menu.total}: <strong>{price(placed.total)}</strong>
                     </p>
-                    <p className="muted">{s.order.thanksText}</p>
-                    <button type="button" className="btn btn-outline-dark" onClick={() => setPlaced(null)}>
+                    {error ? <p className="form-error">{error}</p> : <p className="muted">{placed.paid ? t.menu.paidText : s.order.thanksText}</p>}
+                    <button
+                      type="button"
+                      className="btn btn-outline-dark"
+                      onClick={() => {
+                        setPlaced(null);
+                        setError('');
+                        setParams({}, { replace: true });
+                      }}
+                    >
                       {s.order.newOrder}
                     </button>
                   </div>
@@ -582,14 +623,17 @@ export default function Order() {
                       <span>{t.menu.note}</span>
                       <input maxLength={500} placeholder={t.menu.notePh} value={customer.notes} onChange={setC('notes')} />
                     </label>
+                    {payCancelled && !error && <p className="form-error">{t.menu.payCancelled}</p>}
                     {error && <p className="form-error">{error}</p>}
                     <button type="submit" className="btn btn-green btn-block" disabled={!lines.length || !canOrder || busy}>
-                      {t.menu.place}
-                      {lines.length > 0 && ` · ${price(total)}`}
+                      {site?.onlinePayment ? (busy ? t.menu.paying : t.menu.payOnline) : t.menu.place}
+                      {lines.length > 0 && !busy && ` · ${price(total)}`}
                     </button>
                     {!canOrder && site && <p className="basket-note">{t.menu.closed}</p>}
                     <p className="basket-note">
-                      {t.menu.payNote(site ? `${site.contact.street}, ${site.contact.zip} ${site.contact.city}` : '')}
+                      {(site?.onlinePayment ? t.menu.payOnlineNote : t.menu.payNote)(
+                        site ? `${site.contact.street}, ${site.contact.zip} ${site.contact.city}` : '',
+                      )}
                     </p>
                   </form>
                 )}

@@ -25,13 +25,18 @@ const orderSchema = new mongoose.Schema(
     notes: { type: String, trim: true, maxlength: 500 },
     // Language of the site when ordering, for emails to the guest
     language: { type: String, default: 'de' },
-    payment: { type: String, enum: ['cash', 'paypal', 'card', 'applepay'], default: 'cash' },
+    payment: { type: String, enum: ['cash', 'online', 'paypal', 'card', 'applepay'], default: 'cash' },
+    // Online payment: 'pending' until Stripe confirms it, then 'paid' (or 'expired' / 'refunded'). 'none' = pay at pickup.
+    paymentStatus: { type: String, enum: ['none', 'pending', 'paid', 'expired', 'refunded'], default: 'none' },
+    paidAt: Date,
+    stripeSessionId: String,
+    stripePaymentIntent: String,
     subtotal: Number,
     deliveryFee: Number,
     total: Number,
     status: {
       type: String,
-      enum: ['new', 'preparing', 'ready', 'completed', 'cancelled'],
+      enum: ['awaiting_payment', 'new', 'preparing', 'ready', 'completed', 'cancelled'],
       default: 'new',
     },
   },

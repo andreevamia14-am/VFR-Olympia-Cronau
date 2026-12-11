@@ -653,3 +653,12 @@
   cursor: pointer;
   color: inherit;
 }
+
+/* Payment of an order */
+small.pay.paid {
+  color: #1f7a3d;
+  font-weight: 600;
+}
+small.pay.refunded {
+  color: #a33;
+}

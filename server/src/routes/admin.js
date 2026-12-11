@@ -13,6 +13,10 @@ import { autoTranslate, translateDeep } from '../lib/translate.js';
 import { berlinNow } from '../lib/hours.js';
 import { imageUpload, pdfUpload, fileUrl, removeUpload } from '../lib/upload.js';
 import { orderStatusMail, reservationMail } from '../lib/mailer.js';
+import { refund } from '../lib/payments.js';
+
+// Orders still at the payment page, or whose payment was abandoned, never reach the kitchen.
+const PLACED = { paymentStatus: { $nin: ['pending', 'expired'] } };
 
 const router = Router();
 router.use(requireAuth);
@@ -31,7 +35,7 @@ router.get(
     const [reservations, pendingPhotos, ordersToday, newReservations, settings, pendingReviews] = await Promise.all([
       Reservation.find({ date: today, status: { $in: ['new', 'confirmed'] } }).sort('time').lean(),
       Photo.find({ status: 'pending' }).sort('-createdAt').lean(),
-      Order.countDocuments({ createdAt: { $gte: new Date(`${today}T00:00:00`) } }),
+      Order.countDocuments({ ...PLACED, createdAt: { $gte: new Date(`${today}T00:00:00`) } }),
       Reservation.countDocuments({ status: 'new', date: { $gte: today } }),
       Settings.get(),
       Review.countDocuments({ status: 'pending' }),
@@ -292,7 +296,7 @@ router.delete(
 router.get(
   '/orders',
   ah(async (req, res) => {
-    const filter = req.query.status ? { status: req.query.status } : {};
+    const filter = req.query.status ? { ...PLACED, status: req.query.status } : PLACED;
     res.json(await Order.find(filter).sort('-createdAt').limit(200).lean());
   })
 );
@@ -300,9 +304,19 @@ router.get(
 router.patch(
   '/orders/:id',
   ah(async (req, res) => {
-    const before = await Order.findById(req.params.id).select('status');
+    const before = await Order.findById(req.params.id);
     if (!before) throw httpError(404, 'Not found');
-    const order = await Order.findByIdAndUpdate(req.params.id, pick(req.body, ['status']), { new: true, runValidators: true });
+    const update = pick(req.body, ['status']);
+    // Cancelling an order that was paid online gives the guest their money back.
+    if (update.status === 'cancelled' && before.status !== 'cancelled' && before.paymentStatus === 'paid') {
+      try {
+        if (await refund(before)) update.paymentStatus = 'refunded';
+      } catch (err) {
+        console.error('Stripe refund failed:', err.message);
+        throw httpError(502, 'The refund through Stripe failed. Please refund the payment in the Stripe dashboard.');
+      }
+    }
+    const order = await Order.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
     // The guest hears when the order is ready or cancelled.
     if (order.status !== before.status && ['ready', 'cancelled'].includes(order.status)) orderStatusMail(order);
     res.json(order);

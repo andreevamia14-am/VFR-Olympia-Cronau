@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { config } from '../config.js';
 import rateLimit from 'express-rate-limit';
 import Settings from '../models/Settings.js';
 import Category from '../models/Category.js';
@@ -12,6 +13,7 @@ import { ah, httpError } from '../middleware/errors.js';
 import { berlinNow, hoursFor, inBreak, openStatus, toMinutes } from '../lib/hours.js';
 import { imageUpload, fileUrl } from '../lib/upload.js';
 import { orderMails, reservationMail, sendMail } from '../lib/mailer.js';
+import { createCheckout, markPaid, paymentsEnabled, stripe } from '../lib/payments.js';
 
 const router = Router();
 
@@ -29,7 +31,7 @@ router.get(
     const settings = await Settings.get();
     const s = settings.toObject();
     delete s.booking.notifyEmail;
-    res.json({ ...s, status: openStatus(settings) });
+    res.json({ ...s, status: openStatus(settings), onlinePayment: paymentsEnabled() });
   })
 );
 
@@ -244,6 +246,8 @@ router.post(
     if (!str(c.name) || !str(c.phone)) throw httpError(400, 'Name and phone required');
     if (mode === 'delivery' && !str(c.address)) throw httpError(400, 'Address required for delivery');
 
+    // With Stripe connected every online order is paid in advance; the restaurant only hears about it once it is paid.
+    const online = paymentsEnabled();
     const order = await Order.create({
       items,
       mode,
@@ -251,14 +255,40 @@ router.post(
       time: str(b.time, 10) || 'asap',
       notes: str(b.notes, 500),
       language: SITE_LANGUAGES.includes(b.language) ? b.language : 'de',
-      // Only cash is enabled until a payment provider is connected.
-      payment: 'cash',
+      payment: online ? 'online' : 'cash',
+      paymentStatus: online ? 'pending' : 'none',
+      status: online ? 'awaiting_payment' : 'new',
       subtotal,
       deliveryFee,
       total: Math.round((subtotal + deliveryFee) * 100) / 100,
     });
+    if (online) {
+      const origin = /^https?:\/\/[^/]+$/.test(req.get('origin') || '') ? req.get('origin') : config.clientUrl;
+      try {
+        const checkoutUrl = await createCheckout(order, origin);
+        return res.status(201).json({ checkoutUrl });
+      } catch (err) {
+        await Order.deleteOne({ _id: order._id });
+        console.error('Stripe checkout failed:', err.message);
+        throw httpError(502, 'Online payment is not available right now. Please call us.');
+      }
+    }
     orderMails(order, notifyTo(settings));
     res.status(201).json({ number: order.number, total: order.total, mode: order.mode });
+  })
+);
+
+// The guest comes back from the payment page: confirm the payment with Stripe (the webhook may not have arrived yet).
+router.get(
+  '/orders/checkout/:sessionId',
+  ah(async (req, res) => {
+    if (!stripe) throw httpError(404, 'Not found');
+    const session = await stripe.checkout.sessions.retrieve(String(req.params.sessionId).slice(0, 200)).catch(() => null);
+    if (!session?.metadata?.orderId) throw httpError(404, 'Order not found');
+    await markPaid(session);
+    const order = await Order.findById(session.metadata.orderId).lean();
+    if (!order) throw httpError(404, 'Order not found');
+    res.json({ number: order.number, total: order.total, mode: order.mode, paid: order.paymentStatus === 'paid' });
   })
 );
 
