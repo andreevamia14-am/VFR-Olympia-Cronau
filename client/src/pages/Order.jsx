@@ -425,7 +425,7 @@ export default function Order() {
               <p className="muted">{t.menu.intro}</p>
             </div>
             <div className="pill-row">
-              {t.menu.chips(ordering.pickupMinutes || 25).map((c) => (
+              {t.menu.chips(ordering.pickupMinutes || 25, site?.onlinePayment).map((c) => (
                 <span key={c} className="pill">
                   {c}
                 </span>
