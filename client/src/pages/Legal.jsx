@@ -3,8 +3,7 @@ import { useI18n } from '../i18n/I18nProvider.jsx';
 import { useSite } from '../lib/SiteProvider.jsx';
 import { FULL_NAME } from '../components/Layout.jsx';
 
-// TODO: the owner's full name is still missing (the old Jimdo site had no Impressum). Fill it in before going live.
-const OWNER = '[Name des Inhabers]';
+const OWNER = 'Aneta Todorova';
 
 // Legal pages stay in German (as required for German businesses). Have them checked by a lawyer or a generator
 // such as e-recht24 when the business details change.
@@ -20,7 +19,7 @@ export function Impressum() {
         <p>
           {FULL_NAME}
           <br />
-          Inhaber: {OWNER}
+          Inhaber/in: {OWNER} (Einzelunternehmen)
           <br />
           {c.street}
           <br />
@@ -48,7 +47,7 @@ export function Datenschutz() {
         <h1>Datenschutzerklärung</h1>
         <h2>1. Verantwortlicher</h2>
         <p>
-          {FULL_NAME}, Inhaber {OWNER}, {c.street}, {c.zip} {c.city}, E-Mail: {c.email}
+          {FULL_NAME}, Inhaber/in {OWNER}, {c.street}, {c.zip} {c.city}, E-Mail: {c.email}
         </p>
         <h2>2. Hosting und Datenbank</h2>
         <p>
