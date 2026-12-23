@@ -253,6 +253,7 @@ function Specials({ dishes }) {
 
 function Promos() {
   const t = useT();
+  const { site } = useSite();
   return (
     <section className="section">
       <div className="container o-promos">
@@ -272,7 +273,7 @@ function Promos() {
           <div className="o-promo-body">
             <span className="eyebrow">{t.promo.pickup.eyebrow}</span>
             <h3>{t.promo.pickup.title}</h3>
-            <p>{t.promo.pickup.text}</p>
+            <p>{t.promo.pickup.text(site?.onlinePayment)}</p>
             <Link to="/bestellen" className="arrow-link">
               {t.promo.pickup.link} →
             </Link>

@@ -53,7 +53,7 @@ const de = {
   specials: { eyebrow: 'Spezialitäten des Hauses', title: 'Vom Grill auf den Tisch', all: 'Ganze Speisekarte' },
   promo: {
     events: { eyebrow: 'Catering & Events', title: 'Ihre Feier. Unsere Küche.', text: 'Geburtstag, Hochzeit, Taufe oder Firmenfeier – im Clubhaus oder bei Ihnen.', link: 'Anfrage senden' },
-    pickup: { eyebrow: 'Abholung', title: 'Online bestellen, selbst abholen.', text: 'Gerichte wählen, Abholzeit festlegen, bequem online bezahlen. Keine Lieferung.', link: 'Jetzt bestellen' },
+    pickup: { eyebrow: 'Abholung', title: 'Online bestellen, selbst abholen.', text: (online) => `Gerichte wählen, Abholzeit festlegen, ${online ? 'bequem online bezahlen' : 'bei Abholung bezahlen'}. Keine Lieferung.`, link: 'Jetzt bestellen' },
   },
   moments: { title: 'Momente im Clubhaus', link: 'Zur Galerie' },
   quote: { empty: 'Waren Sie schon bei uns? Wir freuen uns über Ihre Bewertung.', all: 'Alle Bewertungen', google: (r, n) => `${r} von 5 Sternen aus ${n} Google-Bewertungen` },
@@ -243,7 +243,7 @@ const en = {
   specials: { eyebrow: 'House specialities', title: 'From the grill to your table', all: 'Full menu' },
   promo: {
     events: { eyebrow: 'Catering & events', title: 'Your party. Our kitchen.', text: 'Birthday, wedding, baptism or company party – at the clubhouse or at your place.', link: 'Send a request' },
-    pickup: { eyebrow: 'Pickup', title: 'Order online, pick it up yourself.', text: 'Choose dishes, set a pickup time, pay securely online. No delivery.', link: 'Order now' },
+    pickup: { eyebrow: 'Pickup', title: 'Order online, pick it up yourself.', text: (online) => `Choose dishes, set a pickup time, ${online ? 'pay securely online' : 'pay at pickup'}. No delivery.`, link: 'Order now' },
   },
   moments: { title: 'Moments at the clubhouse', link: 'To the gallery' },
   quote: { empty: 'Have you visited us? We would love to hear from you.', all: 'Read all reviews', google: (r, n) => `${r} out of 5 stars from ${n} Google reviews` },
@@ -430,7 +430,7 @@ const mk = {
   specials: { eyebrow: 'Специјалитети на куќата', title: 'Од скарата на Вашата маса', all: 'Целото мени' },
   promo: {
     events: { eyebrow: 'Кетеринг и настани', title: 'Вашата прослава. Нашата кујна.', text: 'Роденден, свадба, крштевка или фирмена прослава – во клубот или кај Вас.', link: 'Испрати барање' },
-    pickup: { eyebrow: 'Подигнување', title: 'Нарачај онлајн, подигни сам.', text: 'Избери јадења, одреди време, плати онлајн. Без достава.', link: 'Нарачај сега' },
+    pickup: { eyebrow: 'Подигнување', title: 'Нарачај онлајн, подигни сам.', text: (online) => `Избери јадења, одреди време, ${online ? 'плати онлајн' : 'плати при подигнување'}. Без достава.`, link: 'Нарачај сега' },
   },
   moments: { title: 'Моменти во клубот', link: 'Кон галеријата' },
   quote: { empty: 'Бевте кај нас? Ќе се радуваме на Вашата рецензија.', all: 'Сите рецензии', google: (r, n) => `${r} од 5 ѕвезди од ${n} рецензии на Google` },
